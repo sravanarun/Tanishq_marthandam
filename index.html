@@ -15,6 +15,7 @@
       --surface: #EDF0F3;
       --surface-alt: #E3E7EC;
       --surface-elevated: #F4F6F8;
+      --img-canvas: #F0EDE7;
       --border: #C7CFD8;
       --border-strong: #B0BBC7;
       --text: #1A222B;
@@ -35,6 +36,7 @@
       --surface: #1B212A;
       --surface-alt: #161B22;
       --surface-elevated: #232B36;
+      --img-canvas: #DDDAD3;
       --border: #2C3644;
       --border-strong: #3B485A;
       --text: #E6ECF2;
@@ -80,7 +82,7 @@
 
     /* Top Header */
     .topbar {
-      width: 100%; max-width: 1240px; display: flex; justify-content: space-between;
+      width: 100%; max-width: 1280px; display: flex; justify-content: space-between;
       align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -110,7 +112,7 @@
 
     /* Search & Meta Bar */
     .control-bar {
-      width: 100%; max-width: 1240px; display: flex; gap: 8px; align-items: center;
+      width: 100%; max-width: 1280px; display: flex; gap: 8px; align-items: center;
       flex-wrap: wrap; margin-bottom: 8px;
     }
     .search-box {
@@ -123,7 +125,7 @@
       padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; outline: none; cursor: pointer;
     }
     .meta-strip {
-      width: 100%; max-width: 1240px; display: flex; justify-content: space-between;
+      width: 100%; max-width: 1280px; display: flex; justify-content: space-between;
       align-items: center; font-size: 0.76rem; color: var(--text-muted);
       margin-bottom: 8px; padding: 0 2px; flex-wrap: wrap; gap: 8px;
     }
@@ -131,21 +133,22 @@
 
     /* Main Lookbook Card (One Design Per Screen) */
     .stage-card {
-      width: 100%; max-width: 1240px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
-      display: flex; gap: 22px; align-items: flex-start; box-shadow: var(--shadow);
+      width: 100%; max-width: 1280px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      display: flex; gap: 24px; align-items: flex-start; box-shadow: var(--shadow);
     }
 
-    /* Left: Balanced Image Focus */
-    .image-col { width: 460px; min-width: 460px; position: sticky; top: 14px; }
+    /* Left: Full-Size Sticky Image Column with Matte Glare-Free Studio Canvas */
+    .image-col { width: 540px; min-width: 540px; position: sticky; top: 14px; }
     .image-frame {
-      width: 100%; height: min(460px, calc(100vh - 210px)); min-height: 320px;
-      background: #FFFFFF; border-radius: 10px; border: 1px solid var(--border);
+      width: 100%; aspect-ratio: 1 / 1; background: var(--img-canvas);
+      border-radius: 12px; border: 1px solid var(--border);
       position: relative; overflow: hidden; display: flex; align-items: center;
       justify-content: center; cursor: zoom-in;
     }
     .image-frame img {
-      width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.2s ease;
+      width: 100%; height: 100%; object-fit: contain; opacity: 0;
+      transition: opacity 0.2s ease; mix-blend-mode: multiply; padding: 10px;
     }
     .zoom-tag {
       position: absolute; bottom: 10px; right: 10px; background: rgba(20, 26, 34, 0.72);
@@ -153,18 +156,18 @@
       pointer-events: none;
     }
     .img-loader {
-      position: absolute; inset: 0; background: #FFFFFF; display: flex;
+      position: absolute; inset: 0; background: var(--img-canvas); display: flex;
       flex-direction: column; align-items: center; justify-content: center;
       gap: 8px; color: #556270; font-size: 0.8rem; font-weight: 600; z-index: 4;
     }
     .spinner {
-      width: 30px; height: 30px; border: 3px solid #E2E8F0;
+      width: 30px; height: 30px; border: 3px solid #C7CFD8;
       border-top-color: #2B5B6C; border-radius: 50%; animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .img-fallback {
       display: none; flex-direction: column; align-items: center; justify-content: center;
-      color: #64748B; text-align: center; padding: 20px; z-index: 5;
+      color: #556270; text-align: center; padding: 20px; z-index: 5;
     }
 
     /* Right: Uncluttered Details */
@@ -280,7 +283,7 @@
     /* Sticky Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 32px); max-width: 1240px; background: var(--surface);
+      width: calc(100% - 32px); max-width: 1280px; background: var(--surface);
       border: 1px solid var(--border-strong); border-radius: 12px; padding: 9px 14px;
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: var(--shadow); z-index: 400;
@@ -291,7 +294,7 @@
       border: 1px solid var(--border-strong); color: var(--text); border-radius: 6px; font-weight: 700; font-size: 0.78rem;
     }
 
-    /* Slide-Out Drawers (Fixed flex-crushing & scroll isolation) */
+    /* Slide-Out Drawers */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 20, 28, 0.5); z-index: 5000; backdrop-filter: blur(2px); }
     .drawer-backdrop.active { display: block; }
     .drawer {
@@ -327,7 +330,7 @@
       display: flex; gap: 10px; background: var(--surface-elevated); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px; align-items: flex-start; margin-bottom: 10px;
     }
-    .bag-thumb { width: 64px; height: 64px; background: #fff; border-radius: 6px; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer; }
+    .bag-thumb { width: 64px; height: 64px; background: var(--img-canvas); border-radius: 6px; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer; mix-blend-mode: multiply; }
     .bag-info { flex: 1; min-width: 0; }
     .bag-title { font-size: 0.82rem; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .bag-sub { font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 6px 0; }
@@ -335,8 +338,8 @@
 
     /* Modals */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(12, 16, 22, 0.78);
-      backdrop-filter: blur(5px); z-index: 9000; align-items: center; justify-content: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(12, 16, 22, 0.84);
+      backdrop-filter: blur(6px); z-index: 9000; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-overlay.active { display: flex; }
     .modal-box {
@@ -349,12 +352,22 @@
 
     .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .cmp-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .cmp-img { width: 100%; aspect-ratio: 1 / 1; background: #fff; border-radius: 8px; object-fit: contain; border: 1px solid var(--border); }
+    .cmp-img { width: 100%; aspect-ratio: 1 / 1; background: var(--img-canvas); border-radius: 8px; object-fit: contain; border: 1px solid var(--border); mix-blend-mode: multiply; }
 
-    .lb-wrap { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 10px; }
+    /* Full-Screen Zoomable Lightbox */
+    .lb-wrap { width: 96vw; max-width: 1320px; display: flex; flex-direction: column; gap: 10px; }
     .lb-top { display: flex; justify-content: space-between; align-items: center; color: #fff; flex-wrap: wrap; gap: 8px; }
-    .lb-stage { width: 100%; height: calc(100vh - 170px); max-height: 760px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
-    .lb-stage img { width: 100%; height: 100%; object-fit: contain; }
+    .lb-zoom-bar { display: flex; align-items: center; gap: 6px; }
+    .lb-stage {
+      width: 100%; height: calc(100vh - 125px); background: var(--img-canvas);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; cursor: zoom-in; user-select: none;
+    }
+    .lb-stage.zoomed { cursor: zoom-out; }
+    .lb-stage img {
+      width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply;
+      transition: transform 0.2s ease-out; transform-origin: center center; padding: 12px;
+    }
 
     .field-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
     .field-inp { width: 100%; padding: 8px 10px; background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text); border-radius: 7px; font-size: 0.82rem; outline: none; margin-bottom: 10px; }
@@ -364,7 +377,6 @@
       body { padding: 10px 10px 84px 10px; }
       .stage-card { flex-direction: column; padding: 12px; gap: 14px; }
       .image-col { width: 100%; min-width: 0; position: relative; top: 0; }
-      .image-frame { height: auto; aspect-ratio: 1 / 1; min-height: 0; }
       .price-main { font-size: 1.4rem; }
       .bottom-nav { width: calc(100% - 20px); padding: 8px 10px; }
     }
@@ -401,7 +413,7 @@
 
   <!-- Search & Filter Controls -->
   <section class="control-bar">
-    <input type="text" class="search-box" id="searchInput" placeholder="Search design, category, cluster..." oninput="debounceFilter()">
+    <input type="text" class="search-box" id="searchInput" placeholder="Search design, category, description, cluster..." oninput="debounceFilter()">
     <select class="sort-select" id="sortSelect" onchange="applyFilters()">
       <option value="default">Sort: Featured</option>
       <option value="price_asc">Price: Low to High</option>
@@ -432,7 +444,6 @@
     </div>
 
     <div class="info-col">
-      <!-- Hero Title & Stock Pill -->
       <div class="hero-top">
         <div>
           <div class="design-code" id="dispDesign">---</div>
@@ -441,7 +452,6 @@
         <div class="stock-pill stock-order" id="dispStockPill">Made to Order</div>
       </div>
 
-      <!-- Live Price & Gross Weight Hero -->
       <div class="price-hero">
         <div>
           <div class="price-main" id="dispPrice">₹0</div>
@@ -453,7 +463,6 @@
         </div>
       </div>
 
-      <!-- Clickable Variant Pills (Tap again to return to Standard View) -->
       <div>
         <div class="variant-section-title">
           <span id="variantLabel">Available Options</span>
@@ -462,17 +471,15 @@
         <div class="variant-pills" id="variantPills"></div>
       </div>
 
-      <!-- Shortlist & Compare Actions -->
       <div class="card-quick-actions">
         <button class="btn btn-primary btn-shortlist" id="btnShortlist" onclick="toggleShortlistCurrent()">+ Add to Shortlist</button>
         <button class="btn btn-compare" id="btnCompare" onclick="toggleCompareCurrent()">⚖ Compare</button>
       </div>
 
-      <!-- 3 Clean Expandable Accordions -->
       <div class="accordions">
         <div class="acc-item" id="accPrice">
           <button class="acc-head" onclick="toggleAcc('accPrice')">
-            <span>Price Breakup &amp; Offer Simulator</span>
+            <span id="accPriceTitle">Price Breakup</span>
             <span class="acc-chev">▾</span>
           </button>
           <div class="acc-body" id="accPriceBody"></div>
@@ -542,14 +549,22 @@
     </div>
   </aside>
 
-  <!-- Lightbox Zoom Modal -->
+  <!-- Full-Screen Zoomable Lightbox Modal -->
   <div class="modal-overlay" id="lightboxModal" onclick="if(event.target.id==='lightboxModal') closeLightbox()">
     <div class="lb-wrap">
       <div class="lb-top">
-        <div><b id="lbTitle" style="font-family:monospace; font-size:1.15rem;"></b> <span id="lbMeta" style="font-size:0.82rem; opacity:0.85; margin-left:8px;"></span></div>
-        <button class="btn" onclick="closeLightbox()">✕ Close</button>
+        <div>
+          <b id="lbTitle" style="font-family:monospace; font-size:1.15rem;"></b>
+          <span id="lbMeta" style="font-size:0.84rem; opacity:0.85; margin-left:8px;"></span>
+        </div>
+        <div class="lb-zoom-bar">
+          <button class="btn" onclick="adjustLightboxZoom(-0.5)">−</button>
+          <button class="btn" id="lbZoomLabel" onclick="resetLightboxZoom()">100%</button>
+          <button class="btn" onclick="adjustLightboxZoom(0.5)">+</button>
+          <button class="btn" onclick="closeLightbox()">✕ Close</button>
+        </div>
       </div>
-      <div class="lb-stage" id="lbStage">
+      <div class="lb-stage" id="lbStage" onclick="toggleLightboxClickZoom(event)" onmousemove="panLightbox(event)">
         <div class="img-loader" id="lbLoader"><div class="spinner"></div></div>
         <img id="lbImg" onerror="onImgError(this, 'lbLoader', 'lbFallback')">
         <div class="img-fallback" id="lbFallback">Image Unavailable</div>
@@ -639,11 +654,12 @@
     let filteredDesigns = [];
 
     let currentIdx = 0;
-    let selectedVarIdx = -1; // -1 = Standard View (tap a pill to select, tap again to reset to Standard)
+    let selectedVarIdx = -1; // -1 = Standard View
     let activeStoreChip = null;
     let simMcDisc = 0;
     let simStoneDisc = 0;
     let isLightboxOpen = false;
+    let lbZoom = 1;
 
     const shortlistMap = new Map();
     const compareList = [];
@@ -654,9 +670,10 @@
 
     const activeFilters = {
       stock: "all",
-      cat: new Set(), clus: new Set(), karat: new Set(), size: new Set(),
+      cat: new Set(), desc: new Set(), clus: new Set(), karat: new Set(), size: new Set(),
       store: new Set(), find: new Set(), prol: new Set(),
       minWt: "", maxWt: "", minPrice: "", maxPrice: "",
+      minMcPct: "", maxMcPct: "", minMcVal: "", maxMcVal: "",
       onlyItems: null
     };
 
@@ -696,7 +713,7 @@
 
     function calcPrice(v, mcDiscPct = 0, stoneDiscPct = 0) {
       const rate = getPerGramRate(v.karat);
-      const goldVal = v.nwt * rate; // Always Net Weight for calculation
+      const goldVal = v.nwt * rate;
       const effMcPct = v.mc * (1 - (mcDiscPct || 0) / 100);
       const makingVal = goldVal * effMcPct;
       const stoneVal = v.schg * (1 - (stoneDiscPct || 0) / 100);
@@ -726,6 +743,7 @@
 
       if (isCustomerMode) {
         document.getElementById("modePill").innerText = "Customer View";
+        document.getElementById("accPriceTitle").innerText = "Price Breakup";
         document.getElementById("btnCopyCustList").style.display = "inline-flex";
         document.getElementById("authSubtitle").innerText = "Loading live catalogue...";
         document.getElementById("pinInput").style.display = "none";
@@ -744,10 +762,11 @@
         }
       } else {
         document.getElementById("modePill").innerText = "Staff Mode";
+        document.getElementById("accPriceTitle").innerText = "Price Breakup & Offer Simulator";
         document.getElementById("shareBtn").style.display = "inline-flex";
         document.getElementById("accStock").style.display = "block";
         document.getElementById("btnGenExcel").style.display = "inline-flex";
-        document.getElementById("searchInput").placeholder = "Search design, variant, store, lot, category...";
+        document.getElementById("searchInput").placeholder = "Search design, variant, store, lot, category, description...";
       }
     });
 
@@ -860,6 +879,7 @@
     function hydrateUrlFilters() {
       const splitSet = (p) => (urlParams.get(p) || "").split(",").map(s => s.trim()).filter(Boolean);
       splitSet("cat").forEach(x => activeFilters.cat.add(x));
+      splitSet("desc").forEach(x => activeFilters.desc.add(x));
       splitSet("clus").forEach(x => activeFilters.clus.add(x));
       splitSet("karat").forEach(x => activeFilters.karat.add(x));
       splitSet("size").forEach(x => activeFilters.size.add(x));
@@ -868,6 +888,10 @@
       if (urlParams.get("maxw")) activeFilters.maxWt = urlParams.get("maxw");
       if (urlParams.get("minp")) activeFilters.minPrice = urlParams.get("minp");
       if (urlParams.get("maxp")) activeFilters.maxPrice = urlParams.get("maxp");
+      if (urlParams.get("minmcp")) activeFilters.minMcPct = urlParams.get("minmcp");
+      if (urlParams.get("maxmcp")) activeFilters.maxMcPct = urlParams.get("maxmcp");
+      if (urlParams.get("minmcv")) activeFilters.minMcVal = urlParams.get("minmcv");
+      if (urlParams.get("maxmcv")) activeFilters.maxMcVal = urlParams.get("maxmcv");
       const items = splitSet("items");
       if (items.length) activeFilters.onlyItems = new Set(items);
     }
@@ -877,6 +901,7 @@
       const body = document.getElementById("filterDrawerBody");
       const catGroups = [
         { key: "cat", label: "Product Category" },
+        { key: "desc", label: "Product Description" },
         { key: "clus", label: "Cluster" },
         { key: "karat", label: "Karat" },
         { key: "size", label: "Size" }
@@ -898,7 +923,7 @@
         </div>
         <div class="f-group open">
           <div class="f-head" onclick="this.parentElement.classList.toggle('open')">
-            <span>Budget &amp; Weight Range</span><span>▾</span>
+            <span>Price, Weight &amp; Making Charge</span><span>▾</span>
           </div>
           <div class="f-body">
             <div style="margin-bottom:8px;">
@@ -909,12 +934,28 @@
                 <input type="number" id="fMaxP" placeholder="Max ₹" value="${activeFilters.maxPrice}" oninput="syncRangeFilters()">
               </div>
             </div>
-            <div>
+            <div style="margin-bottom:8px;">
               <div class="field-lbl">Gross Weight (g)</div>
               <div class="range-pair">
                 <input type="number" id="fMinW" step="0.1" placeholder="Min g" value="${activeFilters.minWt}" oninput="syncRangeFilters()">
                 <span>–</span>
                 <input type="number" id="fMaxW" step="0.1" placeholder="Max g" value="${activeFilters.maxWt}" oninput="syncRangeFilters()">
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div class="field-lbl">Making Charge (%)</div>
+              <div class="range-pair">
+                <input type="number" id="fMinMcP" step="0.5" placeholder="Min %" value="${activeFilters.minMcPct}" oninput="syncRangeFilters()">
+                <span>–</span>
+                <input type="number" id="fMaxMcP" step="0.5" placeholder="Max %" value="${activeFilters.maxMcPct}" oninput="syncRangeFilters()">
+              </div>
+            </div>
+            <div>
+              <div class="field-lbl">Making Charge Value (₹)</div>
+              <div class="range-pair">
+                <input type="number" id="fMinMcV" placeholder="Min ₹" value="${activeFilters.minMcVal}" oninput="syncRangeFilters()">
+                <span>–</span>
+                <input type="number" id="fMaxMcV" placeholder="Max ₹" value="${activeFilters.maxMcVal}" oninput="syncRangeFilters()">
               </div>
             </div>
           </div>
@@ -944,10 +985,11 @@
     }
 
     function populateFilterOptions() {
-      const sets = { cat: new Set(), clus: new Set(), karat: new Set(), size: new Set(), store: new Set(), find: new Set(), prol: new Set() };
+      const sets = { cat: new Set(), desc: new Set(), clus: new Set(), karat: new Set(), size: new Set(), store: new Set(), find: new Set(), prol: new Set() };
       for (let i = 0; i < allVariants.length; i++) {
         const v = allVariants[i];
         if (v.cat) sets.cat.add(v.cat);
+        if (v.desc) sets.desc.add(v.desc);
         if (v.clus) sets.clus.add(v.clus);
         if (v.karat) sets.karat.add(v.karat);
         if (v.size) sets.size.add(v.size);
@@ -1003,16 +1045,21 @@
       activeFilters.maxPrice = document.getElementById("fMaxP").value;
       activeFilters.minWt = document.getElementById("fMinW").value;
       activeFilters.maxWt = document.getElementById("fMaxW").value;
+      activeFilters.minMcPct = document.getElementById("fMinMcP").value;
+      activeFilters.maxMcPct = document.getElementById("fMaxMcP").value;
+      activeFilters.minMcVal = document.getElementById("fMinMcV").value;
+      activeFilters.maxMcVal = document.getElementById("fMaxMcV").value;
       debounceFilter();
     }
 
     function resetFilters() {
       activeFilters.stock = "all";
-      ["cat", "clus", "karat", "size", "store", "find", "prol"].forEach(k => {
+      ["cat", "desc", "clus", "karat", "size", "store", "find", "prol"].forEach(k => {
         activeFilters[k].clear();
         updateFilterBadge(k);
       });
       activeFilters.minWt = activeFilters.maxWt = activeFilters.minPrice = activeFilters.maxPrice = "";
+      activeFilters.minMcPct = activeFilters.maxMcPct = activeFilters.minMcVal = activeFilters.maxMcVal = "";
       activeFilters.onlyItems = null;
       document.getElementById("searchInput").value = "";
       document.getElementById("sortSelect").value = "default";
@@ -1027,6 +1074,10 @@
       const maxP = activeFilters.maxPrice !== "" ? parseFloat(activeFilters.maxPrice) : null;
       const minW = activeFilters.minWt !== "" ? parseFloat(activeFilters.minWt) : null;
       const maxW = activeFilters.maxWt !== "" ? parseFloat(activeFilters.maxWt) : null;
+      const minMcP = activeFilters.minMcPct !== "" ? parseFloat(activeFilters.minMcPct) : null;
+      const maxMcP = activeFilters.maxMcPct !== "" ? parseFloat(activeFilters.maxMcPct) : null;
+      const minMcV = activeFilters.minMcVal !== "" ? parseFloat(activeFilters.minMcVal) : null;
+      const maxMcV = activeFilters.maxMcVal !== "" ? parseFloat(activeFilters.maxMcVal) : null;
 
       const dMap = new Map();
       let matchedVarCount = 0;
@@ -1036,6 +1087,7 @@
         if (activeFilters.onlyItems && !activeFilters.onlyItems.has(v.design)) continue;
         if (activeFilters.stock === "ready" && !v.inStock) continue;
         if (activeFilters.cat.size && !activeFilters.cat.has(v.cat)) continue;
+        if (activeFilters.desc.size && !activeFilters.desc.has(v.desc)) continue;
         if (activeFilters.clus.size && !activeFilters.clus.has(v.clus)) continue;
         if (activeFilters.karat.size && !activeFilters.karat.has(v.karat)) continue;
         if (activeFilters.size.size && !activeFilters.size.has(v.size)) continue;
@@ -1050,9 +1102,15 @@
         if (minW !== null && v.gwt < minW) continue;
         if (maxW !== null && v.gwt > maxW) continue;
 
-        const estPrice = calcPrice(v).total;
-        if (minP !== null && estPrice < minP) continue;
-        if (maxP !== null && estPrice > maxP) continue;
+        const mcPctVal = v.mc * 100;
+        if (minMcP !== null && mcPctVal < minMcP) continue;
+        if (maxMcP !== null && mcPctVal > maxMcP) continue;
+
+        const p = calcPrice(v);
+        if (minP !== null && p.total < minP) continue;
+        if (maxP !== null && p.total > maxP) continue;
+        if (minMcV !== null && p.makingVal < minMcV) continue;
+        if (maxMcV !== null && p.makingVal > maxMcV) continue;
 
         if (q) {
           let hay = `${v.design} ${v.cat} ${v.clus} ${v.desc} ${v.karat} ${v.stone}`;
@@ -1071,15 +1129,13 @@
           dMap.set(v.design, g);
         }
         g.variants.push(v);
-        if (estPrice < g.minPrice) g.minPrice = estPrice;
-        if (estPrice > g.maxPrice) g.maxPrice = estPrice;
+        if (p.total < g.minPrice) g.minPrice = p.total;
+        if (p.total > g.maxPrice) g.maxPrice = p.total;
         if (v.gwt < g.minWt) g.minWt = v.gwt;
         if (v.gwt > g.maxWt) g.maxWt = v.gwt;
       }
 
       filteredDesigns = Array.from(dMap.values());
-
-      // Put in-stock variants first inside each design
       filteredDesigns.forEach(g => {
         g.variants.sort((a, b) => (b.inStock ? 1 : 0) - (a.inStock ? 1 : 0));
       });
@@ -1091,8 +1147,11 @@
       else if (sort === "wt_desc") filteredDesigns.sort((a, b) => b.maxWt - a.maxWt);
 
       let fc = (activeFilters.stock === "ready" ? 1 : 0) +
-        (minP !== null || maxP !== null ? 1 : 0) + (minW !== null || maxW !== null ? 1 : 0);
-      ["cat", "clus", "karat", "size", "store", "find", "prol"].forEach(k => { if (activeFilters[k].size) fc++; });
+        (minP !== null || maxP !== null ? 1 : 0) +
+        (minW !== null || maxW !== null ? 1 : 0) +
+        (minMcP !== null || maxMcP !== null ? 1 : 0) +
+        (minMcV !== null || maxMcV !== null ? 1 : 0);
+      ["cat", "desc", "clus", "karat", "size", "store", "find", "prol"].forEach(k => { if (activeFilters[k].size) fc++; });
       document.getElementById("filterCount").innerText = fc;
       document.getElementById("statDesigns").innerText = filteredDesigns.length.toLocaleString("en-IN");
       document.getElementById("statVariants").innerText = matchedVarCount.toLocaleString("en-IN");
@@ -1101,7 +1160,7 @@
         ? `Curated Shortlist View • <a href="#" style="color:var(--accent);" onclick="event.preventDefault(); resetFilters();">Browse Full Catalogue</a>` : "";
 
       currentIdx = 0;
-      selectedVarIdx = -1; // Default to Standard View
+      selectedVarIdx = -1;
       renderCurrentDesign();
     }
 
@@ -1135,7 +1194,6 @@
       document.getElementById("dispDesign").innerText = g.design;
       document.getElementById("dispSub").innerText = [v.cat, v.clus, v.desc].filter(Boolean).join(" • ");
 
-      // Stock badge
       const stockPill = document.getElementById("dispStockPill");
       const anyReady = g.variants.some(x => x.inStock);
       if (anyReady) {
@@ -1152,7 +1210,6 @@
         stockPill.innerText = "Made to Order";
       }
 
-      // Variant Pills (Tap a pill to select; tap again to return to Standard View)
       document.getElementById("variantLabel").innerText = selectedVarIdx === -1
         ? `Available Options (${g.variants.length}) • Tap to inspect`
         : `Selected Option • Tap again for Standard View`;
@@ -1181,19 +1238,19 @@
 
     function renderSelectedVariantDetails(g, v) {
       const isStd = selectedVarIdx === -1;
-      const p = calcPrice(v, simMcDisc, simStoneDisc);
+      const mcD = isCustomerMode ? 0 : simMcDisc;
+      const stD = isCustomerMode ? 0 : simStoneDisc;
+      const p = calcPrice(v, mcD, stD);
 
       document.getElementById("dispPrice").innerText = fmtINR(p.total);
-      document.getElementById("dispPriceNote").innerText = (simMcDisc || simStoneDisc)
+      document.getElementById("dispPriceNote").innerText = (mcD || stD)
         ? `Includes simulated offer • Incl. ${p.gstPct}% GST`
         : (isStd ? `Standard estimate incl. ${p.gstPct}% GST` : `Selected option estimate incl. ${p.gstPct}% GST`);
 
-      // Always Gross Weight at top
       document.getElementById("dispWeight").innerText = `${v.gwt.toFixed(3)} g`;
       document.getElementById("dispKarat").innerText = `${v.karat || "Gold"} • Gross Wt`;
       document.getElementById("selectedVarCode").innerText = isCustomerMode ? "" : (isStd ? "Standard View" : v.variant);
 
-      // Shortlist & Compare buttons
       const inBag = shortlistMap.has(g.design);
       const sBtn = document.getElementById("btnShortlist");
       sBtn.classList.toggle("added", inBag);
@@ -1204,20 +1261,14 @@
       cBtn.classList.toggle("added", inCmp);
       cBtn.innerText = inCmp ? "✓ Comparing" : "⚖ Compare";
 
-      // Accordion 1: Price Breakup (Net Wt for gold, Stone Wt near Stone Charges, i-button for Plain/Color Stones MC%)
+      // Accordion 1: Price Breakup (Offer simulator hidden in Customer Mode)
       const stoneWtLabel = v.swt > 0 ? ` (${v.swt.toFixed(3)}g)` : "";
       const allowMcInfo = showMcInfoForCluster(v.clus);
       const mcInfoHtml = allowMcInfo
         ? `<button type="button" class="mc-info-btn" title="Show Making Charge %" onclick="this.nextElementSibling.classList.toggle('show')">i</button><span class="mc-pct-tag">${(p.effMcPct * 100).toFixed(1)}%</span>`
         : "";
 
-      document.getElementById("accPriceBody").innerHTML = `
-        <div class="pb-row"><span>Gold / Metal (Net ${v.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
-        <div class="pb-row"><span>Stone Charges${stoneWtLabel}</span><b>${fmtINR(p.stoneVal)}</b></div>
-        <div class="pb-row"><span>Making Charges${mcInfoHtml}</span><b>${fmtINR(p.makingVal)}</b></div>
-        <div class="pb-row"><span>Sub-Total</span><b>${fmtINR(p.base)}</b></div>
-        <div class="pb-row"><span>GST (${p.gstPct}%)</span><b>${fmtINR(p.gst)}</b></div>
-        <div class="pb-row pb-total"><span>Total Estimated Price</span><span>${fmtINR(p.total)}</span></div>
+      const offerSimHtml = isCustomerMode ? "" : `
         <div class="sim-row">
           <div class="sim-field">
             <label>Offer: MC Discount (%)</label>
@@ -1230,7 +1281,17 @@
         </div>
       `;
 
-      // Accordion 2: Product Specifications
+      document.getElementById("accPriceBody").innerHTML = `
+        <div class="pb-row"><span>Gold / Metal (Net ${v.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
+        <div class="pb-row"><span>Stone Charges${stoneWtLabel}</span><b>${fmtINR(p.stoneVal)}</b></div>
+        <div class="pb-row"><span>Making Charges${mcInfoHtml}</span><b>${fmtINR(p.makingVal)}</b></div>
+        <div class="pb-row"><span>Sub-Total</span><b>${fmtINR(p.base)}</b></div>
+        <div class="pb-row"><span>GST (${p.gstPct}%)</span><b>${fmtINR(p.gst)}</b></div>
+        <div class="pb-row pb-total"><span>Total Estimated Price</span><span>${fmtINR(p.total)}</span></div>
+        ${offerSimHtml}
+      `;
+
+      // Accordion 2: Product Specifications (Includes Product Description)
       let specHtml = `
         <div class="specs-list">
           <div class="spec-row"><span class="spec-k">Gross Weight</span><span class="spec-v">${v.gwt.toFixed(3)} g</span></div>
@@ -1239,6 +1300,7 @@
           <div class="spec-row"><span class="spec-k">Purity / Karat</span><span class="spec-v">${v.karat || "-"}</span></div>
           <div class="spec-row"><span class="spec-k">Size</span><span class="spec-v">${v.size || "Standard"}</span></div>
           <div class="spec-row"><span class="spec-k">Category</span><span class="spec-v">${v.cat || "-"}</span></div>
+          <div class="spec-row full"><span class="spec-k">Product Description</span><span class="spec-v">${v.desc || "-"}</span></div>
           <div class="spec-row full"><span class="spec-k">Stone Details</span><span class="spec-v">${v.stone || "Plain"}</span></div>
       `;
       if (!isCustomerMode) {
@@ -1251,7 +1313,7 @@
       specHtml += `</div>`;
       document.getElementById("accSpecsBody").innerHTML = specHtml;
 
-      // Accordion 3: South1 Store & Lot Availability (In Standard View shows ALL variants' stock; when pill selected shows that variant's stock)
+      // Accordion 3: South1 Store & Lot Availability (Staff Only)
       if (!isCustomerMode) {
         let lots = [];
         if (isStd) {
@@ -1377,6 +1439,7 @@
       if (next >= 0 && next < filteredDesigns.length) {
         currentIdx = next;
         selectedVarIdx = -1;
+        resetLightboxZoom();
         renderCurrentDesign();
       }
     }
@@ -1399,10 +1462,11 @@
       else if (e.key === "Escape") { closeLightbox(); closeModal("compareModal"); closeModal("shareModal"); closeModal("exportModal"); toggleFilterDrawer(false); toggleBag(false); }
     });
 
-    // ================= LIGHTBOX =================
+    // ================= LIGHTBOX WITH REAL ZOOM & PAN =================
     function openLightbox() {
       if (!filteredDesigns.length) return;
       isLightboxOpen = true;
+      resetLightboxZoom();
       document.getElementById("lightboxModal").classList.add("active");
       syncScrollLock();
       const g = filteredDesigns[currentIdx];
@@ -1418,13 +1482,52 @@
 
     function closeLightbox() {
       isLightboxOpen = false;
+      resetLightboxZoom();
       document.getElementById("lightboxModal").classList.remove("active");
       syncScrollLock();
+    }
+
+    function applyLightboxZoom(originX = 50, originY = 50) {
+      const img = document.getElementById("lbImg");
+      const stage = document.getElementById("lbStage");
+      img.style.transformOrigin = `${originX}% ${originY}%`;
+      img.style.transform = `scale(${lbZoom})`;
+      stage.classList.toggle("zoomed", lbZoom > 1);
+      document.getElementById("lbZoomLabel").innerText = `${Math.round(lbZoom * 100)}%`;
+    }
+
+    function adjustLightboxZoom(delta) {
+      lbZoom = Math.max(1, Math.min(4, +(lbZoom + delta).toFixed(1)));
+      applyLightboxZoom(50, 50);
+    }
+
+    function resetLightboxZoom() {
+      lbZoom = 1;
+      applyLightboxZoom(50, 50);
+    }
+
+    function toggleLightboxClickZoom(e) {
+      const stage = document.getElementById("lbStage");
+      const rect = stage.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+      lbZoom = lbZoom > 1 ? 1 : 2.2;
+      applyLightboxZoom(xPct, yPct);
+    }
+
+    function panLightbox(e) {
+      if (lbZoom <= 1) return;
+      const stage = document.getElementById("lbStage");
+      const rect = stage.getBoundingClientRect();
+      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      document.getElementById("lbImg").style.transformOrigin = `${xPct}% ${yPct}%`;
     }
 
     let tStartX = 0;
     document.getElementById("lbStage").addEventListener("touchstart", e => tStartX = e.changedTouches[0].screenX, { passive: true });
     document.getElementById("lbStage").addEventListener("touchend", e => {
+      if (lbZoom > 1) return;
       const dx = e.changedTouches[0].screenX - tStartX;
       if (dx < -45) stepDesign(1);
       if (dx > 45) stepDesign(-1);
@@ -1536,7 +1639,7 @@
               <div>Gross Wt: <b>${v.gwt.toFixed(3)} g</b> (${v.karat})</div>
               <div>Net Wt: <b>${v.nwt.toFixed(3)} g</b></div>
               <div>Category: <b>${v.cat || "-"}</b></div>
-              <div>Stone: <b>${v.stone || "Plain"}</b></div>
+              <div>Description: <b>${v.desc || "-"}</b></div>
             </div>
           </div>
         `;
@@ -1561,6 +1664,7 @@
       p.set("mode", "customer");
       if (activeFilters.stock === "ready") p.set("stock", "ready");
       if (activeFilters.cat.size) p.set("cat", Array.from(activeFilters.cat).join(","));
+      if (activeFilters.desc.size) p.set("desc", Array.from(activeFilters.desc).join(","));
       if (activeFilters.clus.size) p.set("clus", Array.from(activeFilters.clus).join(","));
       if (activeFilters.karat.size) p.set("karat", Array.from(activeFilters.karat).join(","));
       if (activeFilters.size.size) p.set("size", Array.from(activeFilters.size).join(","));
@@ -1568,6 +1672,10 @@
       if (activeFilters.maxWt) p.set("maxw", activeFilters.maxWt);
       if (activeFilters.minPrice) p.set("minp", activeFilters.minPrice);
       if (activeFilters.maxPrice) p.set("maxp", activeFilters.maxPrice);
+      if (activeFilters.minMcPct) p.set("minmcp", activeFilters.minMcPct);
+      if (activeFilters.maxMcPct) p.set("maxmcp", activeFilters.maxMcPct);
+      if (activeFilters.minMcVal) p.set("minmcv", activeFilters.minMcVal);
+      if (activeFilters.maxMcVal) p.set("maxmcv", activeFilters.maxMcVal);
 
       document.getElementById("shareFilterCount").innerText = filteredDesigns.length;
       document.getElementById("shareFilterUrl").innerText = `${base}?${p.toString()}`;
@@ -1617,7 +1725,7 @@
         const p = calcPrice(v);
         const lots = (staffLotsMap[v.variant] || []).map(l => `${l[0]}:${l[1]}(${l[2]}g)`).join(" | ");
         rows.push({
-          Design: d, Variant: v.variant, Category: v.cat, Cluster: v.clus,
+          Design: d, Variant: v.variant, Category: v.cat, Description: v.desc, Cluster: v.clus,
           Karat: v.karat, Size: v.size, Gross_Wt: v.gwt, Net_Wt: v.nwt, Stone_Wt: v.swt,
           Making_Charges: Math.round(p.makingVal), Stone_Charges: v.schg,
           Est_Price_Incl_GST: Math.round(p.total), South1_Stock: lots, Note: item.note || ""
