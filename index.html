@@ -53,7 +53,7 @@
     html.no-scroll, body.no-scroll { overflow: hidden !important; touch-action: none; }
     body {
       background: var(--bg); color: var(--text); margin: 0;
-      padding: 12px 16px 86px 16px; display: flex; flex-direction: column;
+      padding: 12px 16px 82px 16px; display: flex; flex-direction: column;
       align-items: center; min-height: 100vh; transition: background 0.2s, color 0.2s;
     }
 
@@ -111,7 +111,7 @@
     /* Search & Meta Bar */
     .control-bar {
       width: 100%; max-width: 1240px; display: flex; gap: 8px; align-items: center;
-      flex-wrap: wrap; margin-bottom: 10px;
+      flex-wrap: wrap; margin-bottom: 8px;
     }
     .search-box {
       flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border-strong);
@@ -125,23 +125,24 @@
     .meta-strip {
       width: 100%; max-width: 1240px; display: flex; justify-content: space-between;
       align-items: center; font-size: 0.76rem; color: var(--text-muted);
-      margin-bottom: 10px; padding: 0 2px; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 8px; padding: 0 2px; flex-wrap: wrap; gap: 8px;
     }
     .meta-strip b { color: var(--text); }
 
     /* Main Lookbook Card (One Design Per Screen) */
     .stage-card {
       width: 100%; max-width: 1240px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-      display: flex; gap: 24px; align-items: flex-start; box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; gap: 22px; align-items: flex-start; box-shadow: var(--shadow);
     }
 
-    /* Left: Image Focus (58%) */
-    .image-col { width: 540px; min-width: 540px; position: sticky; top: 14px; }
+    /* Left: Balanced Image Focus */
+    .image-col { width: 460px; min-width: 460px; position: sticky; top: 14px; }
     .image-frame {
-      width: 100%; aspect-ratio: 1 / 1; background: #FFFFFF; border-radius: 10px;
-      border: 1px solid var(--border); position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; cursor: zoom-in;
+      width: 100%; height: min(460px, calc(100vh - 210px)); min-height: 320px;
+      background: #FFFFFF; border-radius: 10px; border: 1px solid var(--border);
+      position: relative; overflow: hidden; display: flex; align-items: center;
+      justify-content: center; cursor: zoom-in;
     }
     .image-frame img {
       width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.2s ease;
@@ -166,12 +167,12 @@
       color: #64748B; text-align: center; padding: 20px; z-index: 5;
     }
 
-    /* Right: Uncluttered Details (42%) */
-    .info-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    /* Right: Uncluttered Details */
+    .info-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 
     .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .design-code { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .design-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+    .design-code { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .design-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
     .stock-pill {
       padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
       white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
@@ -181,25 +182,25 @@
 
     .price-hero {
       background: var(--surface-elevated); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px 16px; display: flex;
+      border-radius: 10px; padding: 13px 16px; display: flex;
       justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .price-main { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .price-main { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
     .price-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
     .wt-highlight { text-align: right; }
     .wt-highlight .wt-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .wt-highlight .wt-lbl { font-size: 0.7rem; color: var(--text-muted); }
 
-    /* Variant Pills (Replaces Cluttering Table) */
+    /* Variant Pills */
     .variant-section-title {
       font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.4px; color: var(--text-muted); margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .variant-pills { display: flex; flex-wrap: wrap; gap: 7px; max-height: 112px; overflow-y: auto; padding: 2px 0; }
     .v-pill {
       background: var(--surface-alt); color: var(--text); border: 1px solid var(--border-strong);
-      padding: 6px 11px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      padding: 6px 11px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
       cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
     }
     .v-pill:hover { border-color: var(--accent); }
@@ -207,7 +208,7 @@
     .v-pill .dot-ready { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
     .v-pill.active .dot-ready { background: #A7F3D0; }
 
-    /* Quick Action Row inside Card */
+    /* Quick Action Row */
     .card-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-shortlist { flex: 1; justify-content: center; padding: 10px 14px; font-size: 0.84rem; }
     .btn-shortlist.added { background: var(--success); border-color: var(--success); color: #fff; }
@@ -232,9 +233,23 @@
     .acc-item.open .acc-body { display: block; }
 
     /* Price Breakup Table */
-    .pb-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border); font-variant-numeric: tabular-nums; }
+    .pb-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--border); font-variant-numeric: tabular-nums; }
     .pb-row:last-of-type { border-bottom: none; }
     .pb-total { font-weight: 800; font-size: 0.9rem; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--border-strong); border-bottom: none; }
+    .mc-info-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 17px; height: 17px; border-radius: 50%; margin-left: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--accent); font-size: 0.68rem; font-weight: 800; font-style: italic;
+      font-family: Georgia, serif; cursor: pointer; vertical-align: middle; padding: 0;
+    }
+    .mc-info-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .mc-pct-tag {
+      display: none; margin-left: 6px; font-size: 0.72rem; font-weight: 700;
+      color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;
+    }
+    .mc-pct-tag.show { display: inline-block; }
+
     .sim-row { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
     .sim-field { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 3px; }
     .sim-field label { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
@@ -257,7 +272,7 @@
       background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); cursor: pointer;
     }
     .st-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .lot-table-wrap { max-height: 170px; overflow-y: auto; }
+    .lot-table-wrap { max-height: 180px; overflow-y: auto; }
     .lot-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: left; }
     .lot-table th { color: var(--text-muted); font-size: 0.66rem; text-transform: uppercase; padding: 5px 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface-elevated); }
     .lot-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
@@ -276,32 +291,32 @@
       border: 1px solid var(--border-strong); color: var(--text); border-radius: 6px; font-weight: 700; font-size: 0.78rem;
     }
 
-    /* Slide-Out Drawers (Filters & Shortlist Bag) */
+    /* Slide-Out Drawers (Fixed flex-crushing & scroll isolation) */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 20, 28, 0.5); z-index: 5000; backdrop-filter: blur(2px); }
     .drawer-backdrop.active { display: block; }
     .drawer {
       position: fixed; top: 0; right: -430px; width: 400px; max-width: 92vw;
       height: 100vh; height: 100dvh; background: var(--surface);
       border-left: 1px solid var(--border-strong); z-index: 5001; transition: right 0.22s ease;
-      display: flex; flex-direction: column; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; box-shadow: var(--shadow); overscroll-behavior: contain;
     }
     .drawer.active { right: 0; }
-    .drawer-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .drawer-head h3 { margin: 0; font-size: 1rem; }
     .drawer-close { background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; line-height: 1; }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: block; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .drawer-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
     .drawer-foot .btn { flex: 1; justify-content: center; padding: 9px; }
 
     /* Filter Groups */
-    .f-group { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .f-head { padding: 10px 12px; font-size: 0.8rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .f-group { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+    .f-head { padding: 10px 12px; font-size: 0.8rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
     .f-badge { background: var(--accent); color: #fff; font-size: 0.66rem; padding: 1px 7px; border-radius: 999px; display: none; }
     .f-badge.show { display: inline-block; }
     .f-body { display: none; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface-elevated); }
     .f-group.open .f-body { display: block; }
     .f-search { width: 100%; padding: 6px 8px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; outline: none; }
-    .f-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .f-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; overscroll-behavior: contain; }
     .f-opt { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; cursor: pointer; padding: 3px 2px; }
     .f-opt input { accent-color: var(--accent); }
     .range-pair { display: flex; gap: 6px; align-items: center; }
@@ -310,7 +325,7 @@
     /* Bag Items */
     .bag-item {
       display: flex; gap: 10px; background: var(--surface-elevated); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; align-items: flex-start;
+      border-radius: 10px; padding: 10px; align-items: flex-start; margin-bottom: 10px;
     }
     .bag-thumb { width: 64px; height: 64px; background: #fff; border-radius: 6px; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer; }
     .bag-info { flex: 1; min-width: 0; }
@@ -318,7 +333,7 @@
     .bag-sub { font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 6px 0; }
     .bag-note { width: 100%; padding: 5px 7px; font-size: 0.72rem; background: var(--surface); border: 1px dashed var(--border-strong); color: var(--text); border-radius: 5px; outline: none; }
 
-    /* Modals (Lightbox, Compare, Share, Export) */
+    /* Modals */
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(12, 16, 22, 0.78);
       backdrop-filter: blur(5px); z-index: 9000; align-items: center; justify-content: center; padding: 16px;
@@ -332,18 +347,15 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { margin: 0; font-size: 1.05rem; }
 
-    /* Compare Grid */
     .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .cmp-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .cmp-img { width: 100%; aspect-ratio: 1 / 1; background: #fff; border-radius: 8px; object-fit: contain; border: 1px solid var(--border); }
 
-    /* Lightbox */
     .lb-wrap { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 10px; }
     .lb-top { display: flex; justify-content: space-between; align-items: center; color: #fff; flex-wrap: wrap; gap: 8px; }
     .lb-stage { width: 100%; height: calc(100vh - 170px); max-height: 760px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .lb-stage img { width: 100%; height: 100%; object-fit: contain; }
 
-    /* Form Controls inside Modals */
     .field-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
     .field-inp { width: 100%; padding: 8px 10px; background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text); border-radius: 7px; font-size: 0.82rem; outline: none; margin-bottom: 10px; }
     .share-url-box { width: 100%; padding: 9px; background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text); border-radius: 7px; font-size: 0.74rem; font-family: monospace; word-break: break-all; margin-bottom: 10px; }
@@ -352,6 +364,7 @@
       body { padding: 10px 10px 84px 10px; }
       .stage-card { flex-direction: column; padding: 12px; gap: 14px; }
       .image-col { width: 100%; min-width: 0; position: relative; top: 0; }
+      .image-frame { height: auto; aspect-ratio: 1 / 1; min-height: 0; }
       .price-main { font-size: 1.4rem; }
       .bottom-nav { width: calc(100% - 20px); padding: 8px 10px; }
     }
@@ -359,7 +372,7 @@
 </head>
 <body>
 
-  <!-- Staff Authentication Overlay (Bypassed automatically in Customer Mode) -->
+  <!-- Staff Authentication Overlay -->
   <div id="authOverlay">
     <div class="auth-card">
       <h2>Design Catalogue</h2>
@@ -428,22 +441,22 @@
         <div class="stock-pill stock-order" id="dispStockPill">Made to Order</div>
       </div>
 
-      <!-- Live Price & Weight Hero -->
+      <!-- Live Price & Gross Weight Hero -->
       <div class="price-hero">
         <div>
           <div class="price-main" id="dispPrice">₹0</div>
-          <div class="price-note" id="dispPriceNote">Est. incl. GST at today's rate</div>
+          <div class="price-note" id="dispPriceNote">Standard estimate incl. GST</div>
         </div>
         <div class="wt-highlight">
           <div class="wt-val" id="dispWeight">0.000 g</div>
-          <div class="wt-lbl" id="dispKarat">22 K</div>
+          <div class="wt-lbl" id="dispKarat">22 K • Gross Wt</div>
         </div>
       </div>
 
-      <!-- Clickable Variant Pills -->
+      <!-- Clickable Variant Pills (Tap again to return to Standard View) -->
       <div>
         <div class="variant-section-title">
-          <span id="variantLabel">Select Option</span>
+          <span id="variantLabel">Available Options</span>
           <span id="selectedVarCode" style="font-family:monospace; color:var(--accent);"></span>
         </div>
         <div class="variant-pills" id="variantPills"></div>
@@ -457,7 +470,6 @@
 
       <!-- 3 Clean Expandable Accordions -->
       <div class="accordions">
-        <!-- 1. Price Breakup -->
         <div class="acc-item" id="accPrice">
           <button class="acc-head" onclick="toggleAcc('accPrice')">
             <span>Price Breakup &amp; Offer Simulator</span>
@@ -466,7 +478,6 @@
           <div class="acc-body" id="accPriceBody"></div>
         </div>
 
-        <!-- 2. Product Specifications -->
         <div class="acc-item" id="accSpecs">
           <button class="acc-head" onclick="toggleAcc('accSpecs')">
             <span>Product &amp; Stone Specifications</span>
@@ -475,7 +486,6 @@
           <div class="acc-body" id="accSpecsBody"></div>
         </div>
 
-        <!-- 3. South1 Regional Stock (Staff Mode Only) -->
         <div class="acc-item" id="accStock" style="display:none;">
           <button class="acc-head" onclick="toggleAcc('accStock')">
             <span id="accStockTitle">South1 Store &amp; Lot Availability</span>
@@ -566,7 +576,7 @@
     </div>
   </div>
 
-  <!-- Share Customer Link Modal (Staff Only) -->
+  <!-- Share Customer Link Modal -->
   <div class="modal-overlay" id="shareModal" onclick="if(event.target.id==='shareModal') closeModal('shareModal')">
     <div class="modal-box">
       <div class="modal-head">
@@ -624,40 +634,33 @@
     let ratesConfig = { updated: "", gstPct: 3, rates: { "22 K": 12065, "PT 950": 5603 } };
     let pubDicts = {};
     let staffDicts = {};
-    let allVariants = [];     // Flat array of normalized variant objects
-    let staffLotsMap = {};    // variant -> [[store, lot, wt, size, qty], ...]
-    let filteredDesigns = []; // Array of { design, variants: [...] }
+    let allVariants = [];
+    let staffLotsMap = {};
+    let filteredDesigns = [];
 
     let currentIdx = 0;
-    let selectedVarIdx = 0;
+    let selectedVarIdx = -1; // -1 = Standard View (tap a pill to select, tap again to reset to Standard)
     let activeStoreChip = null;
     let simMcDisc = 0;
     let simStoneDisc = 0;
     let isLightboxOpen = false;
 
-    const shortlistMap = new Map(); // design -> { design, variantObj, note }
-    const compareList = [];         // up to 4 { design, variantObj }
+    const shortlistMap = new Map();
+    const compareList = [];
     const imgCache = {};
 
     const TANISHQ_CDN = "https://www.tanishq.co.in/on/demandware.static/-/Sites-Tanishq-product-catalog/default/images/hi-res/";
     const JEWBRIDGE_BASE = "https://jewbridge.titanjew.in/CatalogImages/api/ImageFetch/?Type=ProductImages&ImageName=";
 
-    // Filter state
     const activeFilters = {
-      stock: "all", // all | ready
-      cat: new Set(),
-      clus: new Set(),
-      karat: new Set(),
-      size: new Set(),
-      store: new Set(),
-      find: new Set(),
-      prol: new Set(),
-      minWt: "", maxWt: "",
-      minPrice: "", maxPrice: "",
-      onlyItems: null // Set of design codes if opened via Curated Shortlist link
+      stock: "all",
+      cat: new Set(), clus: new Set(), karat: new Set(), size: new Set(),
+      store: new Set(), find: new Set(), prol: new Set(),
+      minWt: "", maxWt: "", minPrice: "", maxPrice: "",
+      onlyItems: null
     };
 
-    // ================= THEME =================
+    // ================= THEME & SCROLL LOCK =================
     (function initTheme() {
       const saved = localStorage.getItem("cat_theme") || "light";
       document.documentElement.setAttribute("data-theme", saved);
@@ -672,22 +675,28 @@
       document.getElementById("themeBtn").innerText = next === "dark" ? "☀️" : "🌙";
     }
 
+    function syncScrollLock() {
+      const locked =
+        document.getElementById("filterDrawer").classList.contains("active") ||
+        document.getElementById("bagDrawer").classList.contains("active") ||
+        isLightboxOpen;
+      document.documentElement.classList.toggle("no-scroll", locked);
+      document.body.classList.toggle("no-scroll", locked);
+    }
+
     // ================= PRICING ENGINE =================
     function getPerGramRate(karatStr) {
       const k = (karatStr || "").trim().toUpperCase();
       if (ratesConfig.rates[k] !== undefined) return Number(ratesConfig.rates[k]);
-      // Exact proportional fallback from 22K for gold karats (e.g., 18 K, 14 K, 24 K, 23.88 K)
       const base22 = Number(ratesConfig.rates["22 K"] || 0);
       const m = k.match(/^(\d+(\.\d+)?)\s*K/);
-      if (m && base22 > 0) {
-        return base22 * (parseFloat(m[1]) / 22);
-      }
+      if (m && base22 > 0) return base22 * (parseFloat(m[1]) / 22);
       return base22;
     }
 
     function calcPrice(v, mcDiscPct = 0, stoneDiscPct = 0) {
       const rate = getPerGramRate(v.karat);
-      const goldVal = v.nwt * rate;
+      const goldVal = v.nwt * rate; // Always Net Weight for calculation
       const effMcPct = v.mc * (1 - (mcDiscPct || 0) / 100);
       const makingVal = goldVal * effMcPct;
       const stoneVal = v.schg * (1 - (stoneDiscPct || 0) / 100);
@@ -698,13 +707,17 @@
       return { rate, goldVal, makingVal, stoneVal, base, gst, gstPct, total, effMcPct };
     }
 
+    function showMcInfoForCluster(clusStr) {
+      const c = (clusStr || "").toLowerCase();
+      return c.includes("plain") || c.includes("color") || c.includes("colour");
+    }
+
     function fmtINR(n) {
       return "₹" + Math.round(n || 0).toLocaleString("en-IN");
     }
 
     // ================= STARTUP & DATA LOADING =================
     window.addEventListener("DOMContentLoaded", async () => {
-      // Load daily rates first
       try {
         const rRes = await fetch(`rates.json?t=${Date.now()}`);
         if (rRes.ok) ratesConfig = await rRes.json();
@@ -799,7 +812,6 @@
       msg.style.display = "block";
 
       try {
-        // Fetch encrypted staff file & public catalog in parallel
         const [encRes] = await Promise.all([
           fetch(`south1_staff.enc?t=${Date.now()}`),
           allVariants.length ? Promise.resolve() : loadPublicCatalog()
@@ -888,8 +900,8 @@
           <div class="f-head" onclick="this.parentElement.classList.toggle('open')">
             <span>Budget &amp; Weight Range</span><span>▾</span>
           </div>
-          <div class="f-body" style="display:flex; flex-direction:column; gap:8px;">
-            <div>
+          <div class="f-body">
+            <div style="margin-bottom:8px;">
               <div class="field-lbl">Estimated Price (₹)</div>
               <div class="range-pair">
                 <input type="number" id="fMinP" placeholder="Min ₹" value="${activeFilters.minPrice}" oninput="syncRangeFilters()">
@@ -898,7 +910,7 @@
               </div>
             </div>
             <div>
-              <div class="field-lbl">Net Weight (g)</div>
+              <div class="field-lbl">Gross Weight (g)</div>
               <div class="range-pair">
                 <input type="number" id="fMinW" step="0.1" placeholder="Min g" value="${activeFilters.minWt}" oninput="syncRangeFilters()">
                 <span>–</span>
@@ -1008,7 +1020,7 @@
       applyFilters();
     }
 
-    // ================= FILTERING & GROUPING BY DESIGN =================
+    // ================= FILTERING & GROUPING =================
     function applyFilters() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const minP = activeFilters.minPrice !== "" ? parseFloat(activeFilters.minPrice) : null;
@@ -1035,8 +1047,8 @@
             if (!lots.some(l => activeFilters.store.has(l[0]))) continue;
           }
         }
-        if (minW !== null && v.nwt < minW) continue;
-        if (maxW !== null && v.nwt > maxW) continue;
+        if (minW !== null && v.gwt < minW) continue;
+        if (maxW !== null && v.gwt > maxW) continue;
 
         const estPrice = calcPrice(v).total;
         if (minP !== null && estPrice < minP) continue;
@@ -1061,11 +1073,16 @@
         g.variants.push(v);
         if (estPrice < g.minPrice) g.minPrice = estPrice;
         if (estPrice > g.maxPrice) g.maxPrice = estPrice;
-        if (v.nwt < g.minWt) g.minWt = v.nwt;
-        if (v.nwt > g.maxWt) g.maxWt = v.nwt;
+        if (v.gwt < g.minWt) g.minWt = v.gwt;
+        if (v.gwt > g.maxWt) g.maxWt = v.gwt;
       }
 
       filteredDesigns = Array.from(dMap.values());
+
+      // Put in-stock variants first inside each design
+      filteredDesigns.forEach(g => {
+        g.variants.sort((a, b) => (b.inStock ? 1 : 0) - (a.inStock ? 1 : 0));
+      });
 
       const sort = document.getElementById("sortSelect").value;
       if (sort === "price_asc") filteredDesigns.sort((a, b) => a.minPrice - b.minPrice);
@@ -1073,7 +1090,6 @@
       else if (sort === "wt_asc") filteredDesigns.sort((a, b) => a.minWt - b.minWt);
       else if (sort === "wt_desc") filteredDesigns.sort((a, b) => b.maxWt - a.maxWt);
 
-      // Active filter count
       let fc = (activeFilters.stock === "ready" ? 1 : 0) +
         (minP !== null || maxP !== null ? 1 : 0) + (minW !== null || maxW !== null ? 1 : 0);
       ["cat", "clus", "karat", "size", "store", "find", "prol"].forEach(k => { if (activeFilters[k].size) fc++; });
@@ -1081,601 +1097,4 @@
       document.getElementById("statDesigns").innerText = filteredDesigns.length.toLocaleString("en-IN");
       document.getElementById("statVariants").innerText = matchedVarCount.toLocaleString("en-IN");
       document.getElementById("statTotal").innerText = filteredDesigns.length.toLocaleString("en-IN");
-      document.getElementById("activeFilterNotice").innerHTML = activeFilters.onlyItems
-        ? `Curated Shortlist View • <a href="#" style="color:var(--accent);" onclick="event.preventDefault(); resetFilters();">Browse Full Catalogue</a>` : "";
-
-      currentIdx = 0;
-      selectedVarIdx = 0;
-      renderCurrentDesign();
-    }
-
-    // ================= RENDER CURRENT DESIGN =================
-    function renderCurrentDesign() {
-      const stage = document.getElementById("stageCard");
-      if (filteredDesigns.length === 0) {
-        document.getElementById("dispDesign").innerText = "No Designs Found";
-        document.getElementById("dispSub").innerText = "Try adjusting your search or filters.";
-        document.getElementById("dispPrice").innerText = "—";
-        document.getElementById("dispWeight").innerText = "—";
-        document.getElementById("variantPills").innerHTML = "";
-        document.getElementById("jumpInput").value = 0;
-        return;
-      }
-
-      const g = filteredDesigns[currentIdx];
-      if (selectedVarIdx >= g.variants.length) selectedVarIdx = 0;
-      const v = g.variants[selectedVarIdx];
-      activeStoreChip = null;
-
-      document.getElementById("jumpInput").value = currentIdx + 1;
-      document.getElementById("btnPrev").disabled = currentIdx === 0;
-      document.getElementById("btnNext").disabled = currentIdx === filteredDesigns.length - 1;
-
-      document.getElementById("dispDesign").innerText = g.design;
-      document.getElementById("dispSub").innerText = [v.cat, v.clus, v.desc].filter(Boolean).join(" • ");
-
-      // Stock badge
-      const stockPill = document.getElementById("dispStockPill");
-      const anyReady = g.variants.some(x => x.inStock);
-      if (anyReady) {
-        stockPill.className = "stock-pill stock-ready";
-        if (!isCustomerMode) {
-          const storeSet = new Set();
-          g.variants.forEach(x => (staffLotsMap[x.variant] || []).forEach(l => storeSet.add(l[0])));
-          stockPill.innerText = `● In Stock (${storeSet.size} South1 Store${storeSet.size === 1 ? "" : "s"})`;
-        } else {
-          stockPill.innerText = "● Ready Stock Available";
-        }
-      } else {
-        stockPill.className = "stock-pill stock-order";
-        stockPill.innerText = "Made to Order";
-      }
-
-      // Variant Pills (Clean, human-friendly in Customer Mode)
-      document.getElementById("variantLabel").innerText = `Available Options (${g.variants.length})`;
-      document.getElementById("variantPills").innerHTML = g.variants.map((opt, idx) => {
-        const parts = [];
-        if (opt.karat) parts.push(opt.karat);
-        if (opt.size) parts.push(`Sz ${opt.size}`);
-        parts.push(`${opt.nwt.toFixed(2)}g`);
-        const dot = opt.inStock ? `<span class="dot-ready" title="Ready Stock"></span>` : "";
-        return `<button class="v-pill ${idx === selectedVarIdx ? "active" : ""}" onclick="selectVariant(${idx})">${dot}${parts.join(" • ")}</button>`;
-      }).join("");
-
-      renderSelectedVariantDetails(g, v);
-      loadImage("mainImg", "imgLoader", "imgFallback", g);
-      preloadNext(2);
-
-      if (isLightboxOpen) syncLightbox(g, v);
-    }
-
-    function selectVariant(idx) {
-      selectedVarIdx = idx;
-      activeStoreChip = null;
-      renderCurrentDesign();
-    }
-
-    function renderSelectedVariantDetails(g, v) {
-      const p = calcPrice(v, simMcDisc, simStoneDisc);
-      document.getElementById("dispPrice").innerText = fmtINR(p.total);
-      document.getElementById("dispPriceNote").innerText = (simMcDisc || simStoneDisc)
-        ? `Includes simulated offer • Incl. ${p.gstPct}% GST`
-        : `Approx. estimate incl. ${p.gstPct}% GST`;
-      document.getElementById("dispWeight").innerText = `${v.nwt.toFixed(3)} g`;
-      document.getElementById("dispKarat").innerText = `${v.karat || "Gold"} • Net Wt`;
-      document.getElementById("selectedVarCode").innerText = isCustomerMode ? "" : v.variant;
-
-      // Shortlist & Compare buttons
-      const inBag = shortlistMap.has(g.design);
-      const sBtn = document.getElementById("btnShortlist");
-      sBtn.classList.toggle("added", inBag);
-      sBtn.innerText = inBag ? "✓ In Shortlist" : "+ Add to Shortlist";
-
-      const inCmp = compareList.some(x => x.design === g.design);
-      const cBtn = document.getElementById("btnCompare");
-      cBtn.classList.toggle("added", inCmp);
-      cBtn.innerText = inCmp ? "✓ Comparing" : "⚖ Compare";
-
-      // Accordion 1: Price Breakup + Offer Simulator
-      document.getElementById("accPriceBody").innerHTML = `
-        <div class="pb-row"><span>Gold / Metal (${v.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
-        <div class="pb-row"><span>Stone Charges</span><b>${fmtINR(p.stoneVal)}</b></div>
-        <div class="pb-row"><span>Making Charges (${(p.effMcPct * 100).toFixed(1)}%)</span><b>${fmtINR(p.makingVal)}</b></div>
-        <div class="pb-row"><span>Sub-Total</span><b>${fmtINR(p.base)}</b></div>
-        <div class="pb-row"><span>GST (${p.gstPct}%)</span><b>${fmtINR(p.gst)}</b></div>
-        <div class="pb-row pb-total"><span>Total Estimated Price</span><span>${fmtINR(p.total)}</span></div>
-        <div class="sim-row">
-          <div class="sim-field">
-            <label>Offer: MC Discount (%)</label>
-            <input type="number" min="0" max="100" step="1" value="${simMcDisc || ""}" placeholder="0%" oninput="simMcDisc=parseFloat(this.value)||0; renderSelectedVariantDetails(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);">
-          </div>
-          <div class="sim-field">
-            <label>Offer: Stone Discount (%)</label>
-            <input type="number" min="0" max="100" step="1" value="${simStoneDisc || ""}" placeholder="0%" oninput="simStoneDisc=parseFloat(this.value)||0; renderSelectedVariantDetails(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);">
-          </div>
-        </div>
-      `;
-
-      // Accordion 2: Product Specifications
-      let specHtml = `
-        <div class="specs-list">
-          <div class="spec-row"><span class="spec-k">Gross Weight</span><span class="spec-v">${v.gwt.toFixed(3)} g</span></div>
-          <div class="spec-row"><span class="spec-k">Net Weight</span><span class="spec-v">${v.nwt.toFixed(3)} g</span></div>
-          <div class="spec-row"><span class="spec-k">Stone Weight</span><span class="spec-v">${v.swt.toFixed(3)} g</span></div>
-          <div class="spec-row"><span class="spec-k">Purity / Karat</span><span class="spec-v">${v.karat || "-"}</span></div>
-          <div class="spec-row"><span class="spec-k">Size</span><span class="spec-v">${v.size || "Standard"}</span></div>
-          <div class="spec-row"><span class="spec-k">Category</span><span class="spec-v">${v.cat || "-"}</span></div>
-          <div class="spec-row full"><span class="spec-k">Stone Details</span><span class="spec-v">${v.stone || "Plain"}</span></div>
-      `;
-      if (!isCustomerMode) {
-        specHtml += `
-          <div class="spec-row"><span class="spec-k">Variant SKU</span><span class="spec-v" style="font-family:monospace;">${v.variant}</span></div>
-          <div class="spec-row"><span class="spec-k">Finding / Prolif</span><span class="spec-v">${v.find || "-"} / ${v.prol || "-"}</span></div>
-          <div class="spec-row full"><span class="spec-k">Catbp / AG</span><span class="spec-v">${v.catbp || "-"}</span></div>
-        `;
-      }
-      specHtml += `</div>`;
-      document.getElementById("accSpecsBody").innerHTML = specHtml;
-
-      // Accordion 3: South1 Store & Lot Availability (Staff Only)
-      if (!isCustomerMode) {
-        const lots = staffLotsMap[v.variant] || [];
-        document.getElementById("accStockTitle").innerText = `South1 Store & Lot Availability (${lots.length} piece${lots.length === 1 ? "" : "s"})`;
-        renderStaffLots(lots);
-      }
-    }
-
-    function renderStaffLots(lots) {
-      const body = document.getElementById("accStockBody");
-      if (!lots.length) {
-        body.innerHTML = `<div style="color:var(--text-muted); font-size:0.78rem;">No ready stock for this specific variant in South1. Check other option pills above or place an order.</div>`;
-        return;
-      }
-      const counts = {};
-      lots.forEach(l => { counts[l[0]] = (counts[l[0]] || 0) + 1; });
-      const stores = Object.keys(counts).sort();
-
-      const chipsHtml = `
-        <div class="store-chips">
-          <button class="st-chip ${activeStoreChip === null ? "active" : ""}" onclick="setStoreChip(null)">All (${lots.length})</button>
-          ${stores.map(st => `<button class="st-chip ${activeStoreChip === st ? "active" : ""}" onclick="setStoreChip('${st}')">${st} (${counts[st]})</button>`).join("")}
-        </div>
-      `;
-
-      const shown = activeStoreChip ? lots.filter(l => l[0] === activeStoreChip) : lots;
-      const rowsHtml = shown.map(l => `
-        <tr>
-          <td><b>${l[0]}</b></td>
-          <td style="font-family:monospace; color:var(--accent);">${l[1] || "-"}</td>
-          <td><b>${Number(l[2] || 0).toFixed(3)} g</b></td>
-          <td>${l[3] || "-"}</td>
-          <td>${l[4] || 1}</td>
-        </tr>
-      `).join("");
-
-      body.innerHTML = `${chipsHtml}<div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Store</th><th>Lot No</th><th>Exact Wt</th><th>Size</th><th>Qty</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-    }
-
-    function setStoreChip(st) {
-      activeStoreChip = activeStoreChip === st ? null : st;
-      const v = filteredDesigns[currentIdx].variants[selectedVarIdx];
-      renderStaffLots(staffLotsMap[v.variant] || []);
-    }
-
-    function toggleAcc(id) { document.getElementById(id).classList.toggle("open"); }
-
-    // ================= IMAGE PIPELINE (VERIFIED -> 14-DIGIT -> 13-DIGIT -> JEWBRIDGE) =================
-    function getImageQueue(g) {
-      const urls = [];
-      const add = (u) => { if (u && !urls.includes(u)) urls.push(u); };
-      const v0 = g.variants[0];
-      if (v0.imgUrl) add(v0.imgUrl);
-      const vc = v0.variant;
-      add(`${TANISHQ_CDN}${vc}_1.jpg`);
-      if (vc.length === 14) add(`${TANISHQ_CDN}${vc.slice(0, 9) + vc.slice(10)}_1.jpg`);
-      add(`${JEWBRIDGE_BASE}${g.design}.jpg`);
-      add(`${JEWBRIDGE_BASE}${g.design}.JPG`);
-      return urls;
-    }
-
-    function loadImage(imgId, loaderId, fallbackId, g) {
-      const img = document.getElementById(imgId);
-      const loader = document.getElementById(loaderId);
-      const fb = document.getElementById(fallbackId);
-
-      img.style.opacity = "0";
-      img.style.display = "block";
-      fb.style.display = "none";
-      loader.style.display = "flex";
-      img.dataset.design = g.design;
-
-      img.onload = () => {
-        if (img.dataset.design !== g.design) return;
-        imgCache[g.design] = img.src;
-        img.style.opacity = "1";
-        loader.style.display = "none";
-      };
-
-      if (imgCache[g.design]) {
-        img._q = [imgCache[g.design]];
-        img._qi = 0;
-        img.src = imgCache[g.design];
-        return;
-      }
-
-      const q = getImageQueue(g);
-      img._q = q;
-      img._qi = 0;
-      img.src = q[0];
-    }
-
-    function onImgError(img, loaderId, fallbackId) {
-      const next = (img._qi || 0) + 1;
-      if (img._q && next < img._q.length) {
-        img._qi = next;
-        img.src = img._q[next];
-      } else {
-        document.getElementById(loaderId).style.display = "none";
-        img.style.display = "none";
-        document.getElementById(fallbackId).style.display = "flex";
-      }
-    }
-
-    function preloadNext(count) {
-      for (let step = 1; step <= count; step++) {
-        const ng = filteredDesigns[currentIdx + step];
-        if (!ng || imgCache[ng.design]) continue;
-        const pre = new Image();
-        pre.src = getImageQueue(ng)[0];
-      }
-    }
-
-    // ================= NAVIGATION & KEYBOARD =================
-    function stepDesign(dir) {
-      const next = currentIdx + dir;
-      if (next >= 0 && next < filteredDesigns.length) {
-        currentIdx = next;
-        selectedVarIdx = 0;
-        renderCurrentDesign();
-      }
-    }
-
-    function jumpToDesign(val) {
-      const n = parseInt(val, 10) - 1;
-      if (!isNaN(n) && n >= 0 && n < filteredDesigns.length) {
-        currentIdx = n;
-        selectedVarIdx = 0;
-        renderCurrentDesign();
-      } else {
-        document.getElementById("jumpInput").value = currentIdx + 1;
-      }
-    }
-
-    window.addEventListener("keydown", e => {
-      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
-      if (e.key === "ArrowRight") { e.preventDefault(); stepDesign(1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); stepDesign(-1); }
-      else if (e.key === "Escape") { closeLightbox(); closeModal("compareModal"); closeModal("shareModal"); closeModal("exportModal"); toggleFilterDrawer(false); toggleBag(false); }
-    });
-
-    // ================= LIGHTBOX =================
-    function openLightbox() {
-      if (!filteredDesigns.length) return;
-      isLightboxOpen = true;
-      document.getElementById("lightboxModal").classList.add("active");
-      syncLightbox(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);
-    }
-
-    function syncLightbox(g, v) {
-      document.getElementById("lbTitle").innerText = g.design;
-      document.getElementById("lbMeta").innerText = `${v.nwt.toFixed(3)}g • ${fmtINR(calcPrice(v).total)}`;
-      document.getElementById("lbShortlistBtn").innerText = shortlistMap.has(g.design) ? "✓ In Shortlist" : "+ Shortlist";
-      loadImage("lbImg", "lbLoader", "lbFallback", g);
-    }
-
-    function closeLightbox() {
-      isLightboxOpen = false;
-      document.getElementById("lightboxModal").classList.remove("active");
-    }
-
-    let tStartX = 0;
-    document.getElementById("lbStage").addEventListener("touchstart", e => tStartX = e.changedTouches[0].screenX, { passive: true });
-    document.getElementById("lbStage").addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].screenX - tStartX;
-      if (dx < -45) stepDesign(1);
-      if (dx > 45) stepDesign(-1);
-    }, { passive: true });
-
-    // ================= SHORTLIST BAG =================
-    function toggleShortlistCurrent() {
-      if (!filteredDesigns.length) return;
-      const g = filteredDesigns[currentIdx];
-      const v = g.variants[selectedVarIdx];
-      if (shortlistMap.has(g.design)) shortlistMap.delete(g.design);
-      else shortlistMap.set(g.design, { design: g.design, variantObj: v, note: "" });
-      updateBagBadges();
-      renderSelectedVariantDetails(g, v);
-      if (isLightboxOpen) syncLightbox(g, v);
-    }
-
-    function updateBagBadges() {
-      document.getElementById("bagCount").innerText = shortlistMap.size;
-      document.getElementById("bagTitleCount").innerText = shortlistMap.size;
-    }
-
-    function toggleBag(open) {
-      document.getElementById("bagDrawer").classList.toggle("active", open);
-      document.getElementById("bagBackdrop").classList.toggle("active", open);
-      if (open) renderBagItems();
-    }
-
-    function renderBagItems() {
-      const body = document.getElementById("bagBody");
-      if (shortlistMap.size === 0) {
-        body.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px 10px; font-size:0.84rem;">Your shortlist is empty. Add designs while browsing to compare or export a Lookbook PDF.</div>`;
-        document.getElementById("bagTotalEst").innerText = "₹0";
-        return;
-      }
-      let total = 0;
-      let html = "";
-      shortlistMap.forEach((item, d) => {
-        const est = calcPrice(item.variantObj).total;
-        total += est;
-        const src = imgCache[d] || `${JEWBRIDGE_BASE}${d}.jpg`;
-        html += `
-          <div class="bag-item">
-            <img class="bag-thumb" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${d}.JPG'">
-            <div class="bag-info">
-              <div class="bag-title">
-                <span style="font-family:monospace;">${d}</span>
-                <button style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;" onclick="removeBagItem('${d}')">✕</button>
-              </div>
-              <div class="bag-sub">${item.variantObj.karat} • ${item.variantObj.nwt.toFixed(3)}g • <b>${fmtINR(est)}</b></div>
-              <input type="text" class="bag-note" placeholder="Add note (e.g. Size 14)..." value="${(item.note || "").replace(/"/g, "&quot;")}" oninput="shortlistMap.get('${d}').note=this.value">
-            </div>
-          </div>
-        `;
-      });
-      body.innerHTML = html;
-      document.getElementById("bagTotalEst").innerText = fmtINR(total);
-    }
-
-    function removeBagItem(d) {
-      shortlistMap.delete(d);
-      updateBagBadges();
-      renderBagItems();
-      if (filteredDesigns.length) renderSelectedVariantDetails(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);
-    }
-
-    function clearBag() {
-      if (!shortlistMap.size || !confirm("Clear all shortlisted items for a new customer?")) return;
-      shortlistMap.clear();
-      updateBagBadges();
-      renderBagItems();
-      if (filteredDesigns.length) renderSelectedVariantDetails(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);
-    }
-
-    // ================= SIDE-BY-SIDE COMPARE =================
-    function toggleCompareCurrent() {
-      if (!filteredDesigns.length) return;
-      const g = filteredDesigns[currentIdx];
-      const v = g.variants[selectedVarIdx];
-      const idx = compareList.findIndex(x => x.design === g.design);
-      if (idx >= 0) compareList.splice(idx, 1);
-      else {
-        if (compareList.length >= 4) return alert("You can compare up to 4 designs at once.");
-        compareList.push({ design: g.design, variantObj: v });
-      }
-      document.getElementById("cmpCount").innerText = compareList.length;
-      renderSelectedVariantDetails(g, v);
-    }
-
-    function openCompareModal() {
-      if (compareList.length === 0) return alert("Add 2 to 4 designs using the Compare button first.");
-      document.getElementById("compareGrid").innerHTML = compareList.map(item => {
-        const v = item.variantObj;
-        const p = calcPrice(v);
-        const src = imgCache[item.design] || `${JEWBRIDGE_BASE}${item.design}.jpg`;
-        return `
-          <div class="cmp-card">
-            <img class="cmp-img" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${item.design}.JPG'">
-            <div style="font-family:monospace; font-weight:800; font-size:0.95rem;">${item.design}</div>
-            <div style="font-size:1.1rem; font-weight:800; color:var(--accent);">${fmtINR(p.total)}</div>
-            <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
-              <div>Net Wt: <b>${v.nwt.toFixed(3)} g</b> (${v.karat})</div>
-              <div>Category: <b>${v.cat || "-"}</b></div>
-              <div>Stone: <b>${v.stone || "Plain"}</b></div>
-              <div>MC: <b>${(v.mc * 100).toFixed(1)}%</b></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-      document.getElementById("compareModal").classList.add("active");
-    }
-
-    function clearCompare() {
-      compareList.length = 0;
-      document.getElementById("cmpCount").innerText = 0;
-      closeModal("compareModal");
-      if (filteredDesigns.length) renderSelectedVariantDetails(filteredDesigns[currentIdx], filteredDesigns[currentIdx].variants[selectedVarIdx]);
-    }
-
-    // ================= SHARE CUSTOMER LINK (STAFF ONLY) =================
-    function openShareModal() {
-      const base = window.location.origin + window.location.pathname;
-      const p = new URLSearchParams();
-      p.set("mode", "customer");
-      if (activeFilters.stock === "ready") p.set("stock", "ready");
-      if (activeFilters.cat.size) p.set("cat", Array.from(activeFilters.cat).join(","));
-      if (activeFilters.clus.size) p.set("clus", Array.from(activeFilters.clus).join(","));
-      if (activeFilters.karat.size) p.set("karat", Array.from(activeFilters.karat).join(","));
-      if (activeFilters.size.size) p.set("size", Array.from(activeFilters.size).join(","));
-      if (activeFilters.minWt) p.set("minw", activeFilters.minWt);
-      if (activeFilters.maxWt) p.set("maxw", activeFilters.maxWt);
-      if (activeFilters.minPrice) p.set("minp", activeFilters.minPrice);
-      if (activeFilters.maxPrice) p.set("maxp", activeFilters.maxPrice);
-
-      document.getElementById("shareFilterCount").innerText = filteredDesigns.length;
-      document.getElementById("shareFilterUrl").innerText = `${base}?${p.toString()}`;
-
-      const bagIds = Array.from(shortlistMap.keys());
-      document.getElementById("shareBagCount").innerText = bagIds.length;
-      const bagBtn = document.getElementById("copyBagLinkBtn");
-      if (bagIds.length) {
-        document.getElementById("shareBagUrl").innerText = `${base}?mode=customer&items=${bagIds.join(",")}`;
-        bagBtn.disabled = false;
-      } else {
-        document.getElementById("shareBagUrl").innerText = "Add designs to Shortlist first.";
-        bagBtn.disabled = true;
-      }
-      document.getElementById("shareModal").classList.add("active");
-    }
-
-    async function copyText(elId, btn) {
-      const txt = document.getElementById(elId).innerText;
-      await navigator.clipboard.writeText(txt);
-      const old = btn.innerText;
-      btn.innerText = "✓ Copied!";
-      setTimeout(() => btn.innerText = old, 1600);
-    }
-
-    // ================= EXPORT (LOOKBOOK PDF / EXCEL / CUSTOMER COPY) =================
-    function openExportModal() {
-      if (!shortlistMap.size) return alert("Add at least one design to your Shortlist first.");
-      toggleBag(false);
-      document.getElementById("exportModal").classList.add("active");
-    }
-
-    async function copyCustomerShortlist() {
-      const lines = ["My Shortlisted Designs:"];
-      shortlistMap.forEach((item, d) => {
-        const v = item.variantObj;
-        lines.push(`• ${d} (${v.karat}, ${v.nwt.toFixed(3)}g${v.size ? ", Sz " + v.size : ""}) — Est. ${fmtINR(calcPrice(v).total)}${item.note ? " | Note: " + item.note : ""}`);
-      });
-      await navigator.clipboard.writeText(lines.join("\n"));
-      alert("Shortlist copied! You can paste and send this to the store.");
-    }
-
-    function exportStaffExcel() {
-      const rows = [];
-      shortlistMap.forEach((item, d) => {
-        const v = item.variantObj;
-        const p = calcPrice(v);
-        const lots = (staffLotsMap[v.variant] || []).map(l => `${l[0]}:${l[1]}(${l[2]}g)`).join(" | ");
-        rows.push({
-          Design: d, Variant: v.variant, Category: v.cat, Cluster: v.clus,
-          Karat: v.karat, Size: v.size, Net_Wt: v.nwt, Gross_Wt: v.gwt,
-          MC_Pct: (v.mc * 100).toFixed(2) + "%", Stone_Charges: v.schg,
-          Est_Price_Incl_GST: Math.round(p.total), South1_Stock: lots, Note: item.note || ""
-        });
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Shortlist");
-      XLSX.writeFile(wb, `Shortlist_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      closeModal("exportModal");
-    }
-
-    async function exportLookbookPDF() {
-      const btn = document.getElementById("btnGenPdf");
-      btn.disabled = true;
-      btn.innerText = "⏳ Building Lookbook PDF...";
-
-      const cust = document.getElementById("expCustName").value.trim();
-      const rso = document.getElementById("expRsoName").value.trim();
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF("p", "mm", "a4");
-
-      const items = Array.from(shortlistMap.values());
-      const cols = 2, perPage = 4, cardW = 91, cardH = 122, startX = 10, startY = 24, gapX = 8, gapY = 10, imgS = 74;
-
-      const drawHeader = () => {
-        pdf.setFontSize(12); pdf.setFont("helvetica", "bold"); pdf.setTextColor(26, 34, 43);
-        pdf.text(cust ? `Curated Lookbook for ${cust}` : "Curated Jewellery Lookbook", 10, 12);
-        pdf.setFontSize(8); pdf.setFont("helvetica", "normal"); pdf.setTextColor(85, 98, 112);
-        const sub = [
-          rso ? `Assisted by ${rso}` : null,
-          `22K: Rs.${Math.round(getPerGramRate("22 K")).toLocaleString("en-IN")}/g`,
-          `Date: ${new Date().toISOString().slice(0, 10)}`
-        ].filter(Boolean).join("   •   ");
-        pdf.text(sub, 10, 18);
-        pdf.setDrawColor(199, 207, 216); pdf.line(10, 20.5, 200, 20.5);
-      };
-
-      for (let i = 0; i < items.length; i++) {
-        if (i === 0) drawHeader();
-        else if (i % perPage === 0) { pdf.addPage(); drawHeader(); }
-
-        const item = items[i];
-        const v = item.variantObj;
-        const p = calcPrice(v);
-        const pos = i % perPage;
-        const x = startX + (pos % cols) * (cardW + gapX);
-        const y = startY + Math.floor(pos / cols) * (cardH + gapY);
-
-        pdf.setDrawColor(200, 208, 218); pdf.setFillColor(255, 255, 255);
-        pdf.roundedRect(x, y, cardW, cardH, 3, 3, "FD");
-
-        const jw = `${JEWBRIDGE_BASE}${item.design}`;
-        let b64 = null;
-        for (const u of [`${jw}.jpg`, `${jw}.JPG`]) {
-          try { b64 = await fetchImg64(u); break; } catch (_) {}
-        }
-        if (b64) pdf.addImage(b64, "JPEG", x + (cardW - imgS) / 2, y + 4, imgS, imgS);
-
-        pdf.setDrawColor(235, 240, 244); pdf.line(x + 5, y + 81, x + cardW - 5, y + 81);
-
-        let cy = y + 87;
-        pdf.setFontSize(10); pdf.setFont("helvetica", "bold"); pdf.setTextColor(26, 34, 43);
-        pdf.text(item.design, x + 6, cy);
-        pdf.setTextColor(43, 91, 108);
-        pdf.text(`Rs. ${Math.round(p.total).toLocaleString("en-IN")}`, x + cardW - 6, cy, { align: "right" });
-
-        cy += 5.5;
-        pdf.setFontSize(8); pdf.setFont("helvetica", "normal"); pdf.setTextColor(85, 98, 112);
-        pdf.text(`${v.cat || "-"}  •  ${v.karat}  •  Net Wt: ${v.nwt.toFixed(3)}g`, x + 6, cy);
-        cy += 4.5;
-        pdf.text(`Stone: ${(v.stone || "Plain").slice(0, 38)}`, x + 6, cy);
-        if (item.note) {
-          cy += 4.5;
-          pdf.setTextColor(26, 34, 43);
-          pdf.text(`Note: ${item.note.slice(0, 42)}`, x + 6, cy);
-        }
-      }
-
-      pdf.save(`Lookbook_${cust || "Selection"}_${new Date().toISOString().slice(0, 10)}.pdf`);
-      btn.disabled = false;
-      btn.innerText = "📄 Download Branded 2×2 Lookbook PDF";
-      closeModal("exportModal");
-    }
-
-    function fetchImg64(url) {
-      return new Promise((res, rej) => {
-        const img = new Image(); img.crossOrigin = "Anonymous";
-        const t = setTimeout(() => rej("timeout"), 10000);
-        img.onload = () => {
-          clearTimeout(t);
-          try {
-            const c = document.createElement("canvas");
-            let w = img.naturalWidth || 400, h = img.naturalHeight || 400;
-            if (w > 500 || h > 500) { const r = Math.min(500 / w, 500 / h); w *= r; h *= r; }
-            c.width = w; c.height = h;
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-            res(c.toDataURL("image/jpeg", 0.82));
-          } catch (e) { rej(e); }
-        };
-        img.onerror = () => { clearTimeout(t); rej("err"); };
-        img.src = url;
-      });
-    }
-
-    // ================= DRAWER / MODAL HELPERS =================
-    function toggleFilterDrawer(open) {
-      document.getElementById("filterDrawer").classList.toggle("active", open);
-      document.getElementById("filterBackdrop").classList.toggle("active", open);
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
-  </script>
-</body>
-</html>
+      document.getElementById("activeFilterNotice").inner
