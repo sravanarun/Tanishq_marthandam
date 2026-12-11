@@ -131,7 +131,7 @@
     }
     .meta-strip b { color: var(--text); }
 
-    /* Main Lookbook Card (One Design Per Screen) */
+    /* Main Lookbook Card */
     .stage-card {
       width: 100%; max-width: 1280px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
@@ -216,6 +216,29 @@
     .btn-shortlist { flex: 1; justify-content: center; padding: 10px 14px; font-size: 0.84rem; }
     .btn-shortlist.added { background: var(--success); border-color: var(--success); color: #fff; }
     .btn-compare.added { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn-live { background: var(--surface-elevated); border-color: var(--accent); color: var(--accent); }
+    .btn-live:hover:not(:disabled) { background: var(--accent-soft); }
+
+    /* Live Stock Result Box */
+    .live-box {
+      display: none; background: var(--surface-elevated); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.8rem;
+    }
+    .live-box.show { display: block; }
+    .live-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; gap: 8px; }
+    .live-ok { color: var(--success); }
+    .live-none { color: var(--text-muted); }
+    .live-err { color: var(--danger); }
+    .live-store-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .live-store-chip {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 5px 9px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .live-store-chip b { color: var(--accent); font-family: monospace; font-size: 0.78rem; }
+    .live-qty-badge {
+      background: var(--success-bg); color: var(--success); font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; font-size: 0.68rem;
+    }
 
     /* 3 Clean Expandable Accordions */
     .accordions { display: flex; flex-direction: column; gap: 8px; }
@@ -474,7 +497,11 @@
       <div class="card-quick-actions">
         <button class="btn btn-primary btn-shortlist" id="btnShortlist" onclick="toggleShortlistCurrent()">+ Add to Shortlist</button>
         <button class="btn btn-compare" id="btnCompare" onclick="toggleCompareCurrent()">⚖ Compare</button>
+        <button class="btn btn-live" id="btnLiveStock" style="display:none;" onclick="checkLiveStock()">⚡ Check Live Stock</button>
       </div>
+
+      <!-- Live Endless Aisle Stock Result Box (Staff Local Wi-Fi Only) -->
+      <div class="live-box" id="liveStockBox"></div>
 
       <div class="accordions">
         <div class="acc-item" id="accPrice">
@@ -632,11 +659,17 @@
   </div>
 
   <script>
-    // ================= DOMAIN LOCK =================
+    // ================= DOMAIN LOCK (GitHub Pages + Local Store Wi-Fi) =================
+    const isLocalBridgeHost = (function () {
+      const h = window.location.hostname;
+      if (["localhost", "127.0.0.1", ""].includes(h) || window.location.protocol === "file:") return true;
+      if (/^(10\.|192\.168\.|100\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return true;
+      return false;
+    })();
+
     (function () {
       const allowed = "sravanarun.github.io";
-      const local = ["localhost", "127.0.0.1", ""].includes(window.location.hostname) || window.location.protocol === "file:";
-      if (window.location.hostname !== allowed && !local) {
+      if (window.location.hostname !== allowed && !isLocalBridgeHost) {
         document.body.innerHTML = `<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;"><div><h2>Access Denied</h2><p>Unauthorized host.</p></div></div>`;
         throw new Error("Unauthorized host");
       }
@@ -645,6 +678,7 @@
     // ================= STATE =================
     const urlParams = new URLSearchParams(window.location.search);
     const isCustomerMode = urlParams.get("mode") === "customer";
+    const canUseLiveBridge = !isCustomerMode && isLocalBridgeHost && window.location.protocol !== "file:";
 
     let ratesConfig = { updated: "", gstPct: 3, rates: { "22 K": 12065, "PT 950": 5603 } };
     let pubDicts = {};
@@ -664,6 +698,7 @@
     const shortlistMap = new Map();
     const compareList = [];
     const imgCache = {};
+    const liveStockCache = {};
 
     const TANISHQ_CDN = "https://www.tanishq.co.in/on/demandware.static/-/Sites-Tanishq-product-catalog/default/images/hi-res/";
     const JEWBRIDGE_BASE = "https://jewbridge.titanjew.in/CatalogImages/api/ImageFetch/?Type=ProductImages&ImageName=";
@@ -761,11 +796,12 @@
           document.getElementById("authErr").style.display = "block";
         }
       } else {
-        document.getElementById("modePill").innerText = "Staff Mode";
+        document.getElementById("modePill").innerText = canUseLiveBridge ? "Staff • Live Bridge" : "Staff Mode";
         document.getElementById("accPriceTitle").innerText = "Price Breakup & Offer Simulator";
         document.getElementById("shareBtn").style.display = "inline-flex";
         document.getElementById("accStock").style.display = "block";
         document.getElementById("btnGenExcel").style.display = "inline-flex";
+        if (canUseLiveBridge) document.getElementById("btnLiveStock").style.display = "inline-flex";
         document.getElementById("searchInput").placeholder = "Search design, variant, store, lot, category, description...";
       }
     });
@@ -894,6 +930,84 @@
       if (urlParams.get("maxmcv")) activeFilters.maxMcVal = urlParams.get("maxmcv");
       const items = splitSet("items");
       if (items.length) activeFilters.onlyItems = new Set(items);
+    }
+
+    // ================= LIVE STOCK BRIDGE (ENDLESS AISLE) =================
+    async function checkLiveStock(forceRefresh = false) {
+      if (!canUseLiveBridge || !filteredDesigns.length) return;
+      const g = filteredDesigns[currentIdx];
+      const v = getActiveVariant(g);
+      const sku = v.variant;
+
+      const btn = document.getElementById("btnLiveStock");
+      const box = document.getElementById("liveStockBox");
+
+      if (!forceRefresh && liveStockCache[sku]) {
+        renderLiveStockResult(sku, liveStockCache[sku]);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ Checking EA...";
+      box.className = "live-box show";
+      box.innerHTML = `<div class="live-head" style="margin-bottom:0;"><span>Checking live Endless Aisle stock for <span style="font-family:monospace; color:var(--accent);">${sku}</span>...</span></div>`;
+
+      try {
+        const res = await fetch(`/api/live-stock?sku=${encodeURIComponent(sku)}&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok) liveStockCache[sku] = data;
+        // Only paint if user is still viewing the same variant
+        if (filteredDesigns.length && getActiveVariant(filteredDesigns[currentIdx]).variant === sku) {
+          renderLiveStockResult(sku, data);
+        }
+      } catch (e) {
+        box.className = "live-box show";
+        box.innerHTML = `<div class="live-head live-err" style="margin-bottom:0;"><span>Live check unavailable — make sure live_stock_server.py is running on the office PC.</span></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "⚡ Check Live Stock";
+      }
+    }
+
+    function renderLiveStockResult(sku, data) {
+      const box = document.getElementById("liveStockBox");
+      box.className = "live-box show";
+
+      if (!data.ok) {
+        box.innerHTML = `
+          <div class="live-head live-err">
+            <span>⚠️ ${data.error || "Could not check live stock."}</span>
+            <button class="btn" style="padding:3px 8px; font-size:0.7rem;" onclick="checkLiveStock(true)">↻ Retry</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!data.available || !data.stores || !data.stores.length) {
+        box.innerHTML = `
+          <div class="live-head live-none" style="margin-bottom:0;">
+            <span>No live stock found in Endless Aisle for <span style="font-family:monospace;">${sku}</span>.</span>
+            <button class="btn" style="padding:3px 8px; font-size:0.7rem;" onclick="checkLiveStock(true)">↻ Re-check</button>
+          </div>
+        `;
+        return;
+      }
+
+      const chips = data.stores.map(s => `
+        <div class="live-store-chip">
+          <b>${s.code}</b>
+          ${s.name ? `<span>${s.name}</span>` : ""}
+          <span class="live-qty-badge">${s.qty}</span>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="live-head live-ok">
+          <span>● Live EA Stock: ${data.total} pc${data.total === 1 ? "" : "s"} in ${data.stores.length} store${data.stores.length === 1 ? "" : "s"}</span>
+          <button class="btn" style="padding:3px 8px; font-size:0.7rem;" onclick="checkLiveStock(true)">↻ Refresh</button>
+        </div>
+        <div class="live-store-list">${chips}</div>
+      `;
     }
 
     // ================= FILTER DRAWER =================
@@ -1178,6 +1292,7 @@
         document.getElementById("dispPrice").innerText = "—";
         document.getElementById("dispWeight").innerText = "—";
         document.getElementById("variantPills").innerHTML = "";
+        document.getElementById("liveStockBox").className = "live-box";
         document.getElementById("jumpInput").value = 0;
         return;
       }
@@ -1251,6 +1366,13 @@
       document.getElementById("dispKarat").innerText = `${v.karat || "Gold"} • Gross Wt`;
       document.getElementById("selectedVarCode").innerText = isCustomerMode ? "" : (isStd ? "Standard View" : v.variant);
 
+      // Show cached live stock if already checked for this variant, otherwise hide box
+      if (canUseLiveBridge && liveStockCache[v.variant]) {
+        renderLiveStockResult(v.variant, liveStockCache[v.variant]);
+      } else {
+        document.getElementById("liveStockBox").className = "live-box";
+      }
+
       const inBag = shortlistMap.has(g.design);
       const sBtn = document.getElementById("btnShortlist");
       sBtn.classList.toggle("added", inBag);
@@ -1261,7 +1383,7 @@
       cBtn.classList.toggle("added", inCmp);
       cBtn.innerText = inCmp ? "✓ Comparing" : "⚖ Compare";
 
-      // Accordion 1: Price Breakup (Offer simulator hidden in Customer Mode)
+      // Accordion 1: Price Breakup
       const stoneWtLabel = v.swt > 0 ? ` (${v.swt.toFixed(3)}g)` : "";
       const allowMcInfo = showMcInfoForCluster(v.clus);
       const mcInfoHtml = allowMcInfo
@@ -1291,7 +1413,7 @@
         ${offerSimHtml}
       `;
 
-      // Accordion 2: Product Specifications (Includes Product Description)
+      // Accordion 2: Product Specifications
       let specHtml = `
         <div class="specs-list">
           <div class="spec-row"><span class="spec-k">Gross Weight</span><span class="spec-v">${v.gwt.toFixed(3)} g</span></div>
@@ -1659,7 +1781,11 @@
 
     // ================= SHARE CUSTOMER LINK =================
     function openShareModal() {
-      const base = window.location.origin + window.location.pathname;
+      // Always point customer links to public GitHub Pages so they work outside store Wi-Fi
+      const base = isLocalBridgeHost
+        ? "https://sravanarun.github.io/Tanishq_marthandam/"
+        : (window.location.origin + window.location.pathname);
+
       const p = new URLSearchParams();
       p.set("mode", "customer");
       if (activeFilters.stock === "ready") p.set("stock", "ready");
