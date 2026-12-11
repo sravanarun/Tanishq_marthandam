@@ -1097,4 +1097,640 @@
       document.getElementById("statDesigns").innerText = filteredDesigns.length.toLocaleString("en-IN");
       document.getElementById("statVariants").innerText = matchedVarCount.toLocaleString("en-IN");
       document.getElementById("statTotal").innerText = filteredDesigns.length.toLocaleString("en-IN");
-      document.getElementById("activeFilterNotice").inner
+      document.getElementById("activeFilterNotice").innerHTML = activeFilters.onlyItems
+        ? `Curated Shortlist View • <a href="#" style="color:var(--accent);" onclick="event.preventDefault(); resetFilters();">Browse Full Catalogue</a>` : "";
+
+      currentIdx = 0;
+      selectedVarIdx = -1; // Default to Standard View
+      renderCurrentDesign();
+    }
+
+    function getActiveVariant(g) {
+      return selectedVarIdx >= 0 && selectedVarIdx < g.variants.length
+        ? g.variants[selectedVarIdx]
+        : g.variants[0];
+    }
+
+    // ================= RENDER CURRENT DESIGN =================
+    function renderCurrentDesign() {
+      if (filteredDesigns.length === 0) {
+        document.getElementById("dispDesign").innerText = "No Designs Found";
+        document.getElementById("dispSub").innerText = "Try adjusting your search or filters.";
+        document.getElementById("dispPrice").innerText = "—";
+        document.getElementById("dispWeight").innerText = "—";
+        document.getElementById("variantPills").innerHTML = "";
+        document.getElementById("jumpInput").value = 0;
+        return;
+      }
+
+      const g = filteredDesigns[currentIdx];
+      if (selectedVarIdx >= g.variants.length) selectedVarIdx = -1;
+      const v = getActiveVariant(g);
+      activeStoreChip = null;
+
+      document.getElementById("jumpInput").value = currentIdx + 1;
+      document.getElementById("btnPrev").disabled = currentIdx === 0;
+      document.getElementById("btnNext").disabled = currentIdx === filteredDesigns.length - 1;
+
+      document.getElementById("dispDesign").innerText = g.design;
+      document.getElementById("dispSub").innerText = [v.cat, v.clus, v.desc].filter(Boolean).join(" • ");
+
+      // Stock badge
+      const stockPill = document.getElementById("dispStockPill");
+      const anyReady = g.variants.some(x => x.inStock);
+      if (anyReady) {
+        stockPill.className = "stock-pill stock-ready";
+        if (!isCustomerMode) {
+          const storeSet = new Set();
+          g.variants.forEach(x => (staffLotsMap[x.variant] || []).forEach(l => storeSet.add(l[0])));
+          stockPill.innerText = `● In Stock (${storeSet.size} South1 Store${storeSet.size === 1 ? "" : "s"})`;
+        } else {
+          stockPill.innerText = "● Ready Stock Available";
+        }
+      } else {
+        stockPill.className = "stock-pill stock-order";
+        stockPill.innerText = "Made to Order";
+      }
+
+      // Variant Pills (Tap a pill to select; tap again to return to Standard View)
+      document.getElementById("variantLabel").innerText = selectedVarIdx === -1
+        ? `Available Options (${g.variants.length}) • Tap to inspect`
+        : `Selected Option • Tap again for Standard View`;
+
+      document.getElementById("variantPills").innerHTML = g.variants.map((opt, idx) => {
+        const parts = [];
+        if (opt.karat) parts.push(opt.karat);
+        if (opt.size) parts.push(`Sz ${opt.size}`);
+        parts.push(`${opt.gwt.toFixed(2)}g`);
+        const dot = opt.inStock ? `<span class="dot-ready" title="Ready Stock"></span>` : "";
+        return `<button class="v-pill ${idx === selectedVarIdx ? "active" : ""}" onclick="toggleVariantPill(${idx})">${dot}${parts.join(" • ")}</button>`;
+      }).join("");
+
+      renderSelectedVariantDetails(g, v);
+      loadImage("mainImg", "imgLoader", "imgFallback", g);
+      preloadNext(2);
+
+      if (isLightboxOpen) syncLightbox(g, v);
+    }
+
+    function toggleVariantPill(idx) {
+      selectedVarIdx = (selectedVarIdx === idx) ? -1 : idx;
+      activeStoreChip = null;
+      renderCurrentDesign();
+    }
+
+    function renderSelectedVariantDetails(g, v) {
+      const isStd = selectedVarIdx === -1;
+      const p = calcPrice(v, simMcDisc, simStoneDisc);
+
+      document.getElementById("dispPrice").innerText = fmtINR(p.total);
+      document.getElementById("dispPriceNote").innerText = (simMcDisc || simStoneDisc)
+        ? `Includes simulated offer • Incl. ${p.gstPct}% GST`
+        : (isStd ? `Standard estimate incl. ${p.gstPct}% GST` : `Selected option estimate incl. ${p.gstPct}% GST`);
+
+      // Always Gross Weight at top
+      document.getElementById("dispWeight").innerText = `${v.gwt.toFixed(3)} g`;
+      document.getElementById("dispKarat").innerText = `${v.karat || "Gold"} • Gross Wt`;
+      document.getElementById("selectedVarCode").innerText = isCustomerMode ? "" : (isStd ? "Standard View" : v.variant);
+
+      // Shortlist & Compare buttons
+      const inBag = shortlistMap.has(g.design);
+      const sBtn = document.getElementById("btnShortlist");
+      sBtn.classList.toggle("added", inBag);
+      sBtn.innerText = inBag ? "✓ In Shortlist" : "+ Add to Shortlist";
+
+      const inCmp = compareList.some(x => x.design === g.design);
+      const cBtn = document.getElementById("btnCompare");
+      cBtn.classList.toggle("added", inCmp);
+      cBtn.innerText = inCmp ? "✓ Comparing" : "⚖ Compare";
+
+      // Accordion 1: Price Breakup (Net Wt for gold, Stone Wt near Stone Charges, i-button for Plain/Color Stones MC%)
+      const stoneWtLabel = v.swt > 0 ? ` (${v.swt.toFixed(3)}g)` : "";
+      const allowMcInfo = showMcInfoForCluster(v.clus);
+      const mcInfoHtml = allowMcInfo
+        ? `<button type="button" class="mc-info-btn" title="Show Making Charge %" onclick="this.nextElementSibling.classList.toggle('show')">i</button><span class="mc-pct-tag">${(p.effMcPct * 100).toFixed(1)}%</span>`
+        : "";
+
+      document.getElementById("accPriceBody").innerHTML = `
+        <div class="pb-row"><span>Gold / Metal (Net ${v.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
+        <div class="pb-row"><span>Stone Charges${stoneWtLabel}</span><b>${fmtINR(p.stoneVal)}</b></div>
+        <div class="pb-row"><span>Making Charges${mcInfoHtml}</span><b>${fmtINR(p.makingVal)}</b></div>
+        <div class="pb-row"><span>Sub-Total</span><b>${fmtINR(p.base)}</b></div>
+        <div class="pb-row"><span>GST (${p.gstPct}%)</span><b>${fmtINR(p.gst)}</b></div>
+        <div class="pb-row pb-total"><span>Total Estimated Price</span><span>${fmtINR(p.total)}</span></div>
+        <div class="sim-row">
+          <div class="sim-field">
+            <label>Offer: MC Discount (%)</label>
+            <input type="number" min="0" max="100" step="1" value="${simMcDisc || ""}" placeholder="0%" oninput="simMcDisc=parseFloat(this.value)||0; renderSelectedVariantDetails(filteredDesigns[currentIdx], getActiveVariant(filteredDesigns[currentIdx]));">
+          </div>
+          <div class="sim-field">
+            <label>Offer: Stone Discount (%)</label>
+            <input type="number" min="0" max="100" step="1" value="${simStoneDisc || ""}" placeholder="0%" oninput="simStoneDisc=parseFloat(this.value)||0; renderSelectedVariantDetails(filteredDesigns[currentIdx], getActiveVariant(filteredDesigns[currentIdx]));">
+          </div>
+        </div>
+      `;
+
+      // Accordion 2: Product Specifications
+      let specHtml = `
+        <div class="specs-list">
+          <div class="spec-row"><span class="spec-k">Gross Weight</span><span class="spec-v">${v.gwt.toFixed(3)} g</span></div>
+          <div class="spec-row"><span class="spec-k">Net Weight</span><span class="spec-v">${v.nwt.toFixed(3)} g</span></div>
+          <div class="spec-row"><span class="spec-k">Stone Weight</span><span class="spec-v">${v.swt.toFixed(3)} g</span></div>
+          <div class="spec-row"><span class="spec-k">Purity / Karat</span><span class="spec-v">${v.karat || "-"}</span></div>
+          <div class="spec-row"><span class="spec-k">Size</span><span class="spec-v">${v.size || "Standard"}</span></div>
+          <div class="spec-row"><span class="spec-k">Category</span><span class="spec-v">${v.cat || "-"}</span></div>
+          <div class="spec-row full"><span class="spec-k">Stone Details</span><span class="spec-v">${v.stone || "Plain"}</span></div>
+      `;
+      if (!isCustomerMode) {
+        specHtml += `
+          <div class="spec-row"><span class="spec-k">Variant SKU</span><span class="spec-v" style="font-family:monospace;">${v.variant}</span></div>
+          <div class="spec-row"><span class="spec-k">Finding / Prolif</span><span class="spec-v">${v.find || "-"} / ${v.prol || "-"}</span></div>
+          <div class="spec-row full"><span class="spec-k">Catbp / AG</span><span class="spec-v">${v.catbp || "-"}</span></div>
+        `;
+      }
+      specHtml += `</div>`;
+      document.getElementById("accSpecsBody").innerHTML = specHtml;
+
+      // Accordion 3: South1 Store & Lot Availability (In Standard View shows ALL variants' stock; when pill selected shows that variant's stock)
+      if (!isCustomerMode) {
+        let lots = [];
+        if (isStd) {
+          g.variants.forEach(opt => {
+            (staffLotsMap[opt.variant] || []).forEach(l => lots.push(l));
+          });
+        } else {
+          lots = staffLotsMap[v.variant] || [];
+        }
+        document.getElementById("accStockTitle").innerText = `South1 Store & Lot Availability (${lots.length} piece${lots.length === 1 ? "" : "s"})`;
+        renderStaffLots(lots);
+      }
+    }
+
+    function renderStaffLots(lots) {
+      const body = document.getElementById("accStockBody");
+      if (!lots.length) {
+        body.innerHTML = `<div style="color:var(--text-muted); font-size:0.78rem;">No ready stock for this option in South1. Tap another green-dot option or tap the active pill again to see all stock.</div>`;
+        return;
+      }
+      const counts = {};
+      lots.forEach(l => { counts[l[0]] = (counts[l[0]] || 0) + 1; });
+      const stores = Object.keys(counts).sort();
+
+      const chipsHtml = `
+        <div class="store-chips">
+          <button class="st-chip ${activeStoreChip === null ? "active" : ""}" onclick="setStoreChip(null)">All (${lots.length})</button>
+          ${stores.map(st => `<button class="st-chip ${activeStoreChip === st ? "active" : ""}" onclick="setStoreChip('${st}')">${st} (${counts[st]})</button>`).join("")}
+        </div>
+      `;
+
+      const shown = activeStoreChip ? lots.filter(l => l[0] === activeStoreChip) : lots;
+      const rowsHtml = shown.map(l => `
+        <tr>
+          <td><b>${l[0]}</b></td>
+          <td style="font-family:monospace; color:var(--accent);">${l[1] || "-"}</td>
+          <td><b>${Number(l[2] || 0).toFixed(3)} g</b></td>
+          <td>${l[3] || "-"}</td>
+          <td>${l[4] || 1}</td>
+        </tr>
+      `).join("");
+
+      body.innerHTML = `${chipsHtml}<div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Store</th><th>Lot No</th><th>Exact Wt</th><th>Size</th><th>Qty</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    }
+
+    function setStoreChip(st) {
+      activeStoreChip = activeStoreChip === st ? null : st;
+      const g = filteredDesigns[currentIdx];
+      renderSelectedVariantDetails(g, getActiveVariant(g));
+    }
+
+    function toggleAcc(id) { document.getElementById(id).classList.toggle("open"); }
+
+    // ================= IMAGE PIPELINE =================
+    function getImageQueue(g) {
+      const urls = [];
+      const add = (u) => { if (u && !urls.includes(u)) urls.push(u); };
+      const v0 = g.variants[0];
+      if (v0.imgUrl) add(v0.imgUrl);
+      const vc = v0.variant;
+      add(`${TANISHQ_CDN}${vc}_1.jpg`);
+      if (vc.length === 14) add(`${TANISHQ_CDN}${vc.slice(0, 9) + vc.slice(10)}_1.jpg`);
+      add(`${JEWBRIDGE_BASE}${g.design}.jpg`);
+      add(`${JEWBRIDGE_BASE}${g.design}.JPG`);
+      return urls;
+    }
+
+    function loadImage(imgId, loaderId, fallbackId, g) {
+      const img = document.getElementById(imgId);
+      const loader = document.getElementById(loaderId);
+      const fb = document.getElementById(fallbackId);
+
+      img.style.opacity = "0";
+      img.style.display = "block";
+      fb.style.display = "none";
+      loader.style.display = "flex";
+      img.dataset.design = g.design;
+
+      img.onload = () => {
+        if (img.dataset.design !== g.design) return;
+        imgCache[g.design] = img.src;
+        img.style.opacity = "1";
+        loader.style.display = "none";
+      };
+
+      if (imgCache[g.design]) {
+        img._q = [imgCache[g.design]];
+        img._qi = 0;
+        img.src = imgCache[g.design];
+        return;
+      }
+
+      const q = getImageQueue(g);
+      img._q = q;
+      img._qi = 0;
+      img.src = q[0];
+    }
+
+    function onImgError(img, loaderId, fallbackId) {
+      const next = (img._qi || 0) + 1;
+      if (img._q && next < img._q.length) {
+        img._qi = next;
+        img.src = img._q[next];
+      } else {
+        document.getElementById(loaderId).style.display = "none";
+        img.style.display = "none";
+        document.getElementById(fallbackId).style.display = "flex";
+      }
+    }
+
+    function preloadNext(count) {
+      for (let step = 1; step <= count; step++) {
+        const ng = filteredDesigns[currentIdx + step];
+        if (!ng || imgCache[ng.design]) continue;
+        const pre = new Image();
+        pre.src = getImageQueue(ng)[0];
+      }
+    }
+
+    // ================= NAVIGATION & KEYBOARD =================
+    function stepDesign(dir) {
+      const next = currentIdx + dir;
+      if (next >= 0 && next < filteredDesigns.length) {
+        currentIdx = next;
+        selectedVarIdx = -1;
+        renderCurrentDesign();
+      }
+    }
+
+    function jumpToDesign(val) {
+      const n = parseInt(val, 10) - 1;
+      if (!isNaN(n) && n >= 0 && n < filteredDesigns.length) {
+        currentIdx = n;
+        selectedVarIdx = -1;
+        renderCurrentDesign();
+      } else {
+        document.getElementById("jumpInput").value = currentIdx + 1;
+      }
+    }
+
+    window.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); stepDesign(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stepDesign(-1); }
+      else if (e.key === "Escape") { closeLightbox(); closeModal("compareModal"); closeModal("shareModal"); closeModal("exportModal"); toggleFilterDrawer(false); toggleBag(false); }
+    });
+
+    // ================= LIGHTBOX =================
+    function openLightbox() {
+      if (!filteredDesigns.length) return;
+      isLightboxOpen = true;
+      document.getElementById("lightboxModal").classList.add("active");
+      syncScrollLock();
+      const g = filteredDesigns[currentIdx];
+      syncLightbox(g, getActiveVariant(g));
+    }
+
+    function syncLightbox(g, v) {
+      document.getElementById("lbTitle").innerText = g.design;
+      document.getElementById("lbMeta").innerText = `${v.gwt.toFixed(3)}g Gross • ${fmtINR(calcPrice(v).total)}`;
+      document.getElementById("lbShortlistBtn").innerText = shortlistMap.has(g.design) ? "✓ In Shortlist" : "+ Shortlist";
+      loadImage("lbImg", "lbLoader", "lbFallback", g);
+    }
+
+    function closeLightbox() {
+      isLightboxOpen = false;
+      document.getElementById("lightboxModal").classList.remove("active");
+      syncScrollLock();
+    }
+
+    let tStartX = 0;
+    document.getElementById("lbStage").addEventListener("touchstart", e => tStartX = e.changedTouches[0].screenX, { passive: true });
+    document.getElementById("lbStage").addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - tStartX;
+      if (dx < -45) stepDesign(1);
+      if (dx > 45) stepDesign(-1);
+    }, { passive: true });
+
+    // ================= SHORTLIST BAG =================
+    function toggleShortlistCurrent() {
+      if (!filteredDesigns.length) return;
+      const g = filteredDesigns[currentIdx];
+      const v = getActiveVariant(g);
+      if (shortlistMap.has(g.design)) shortlistMap.delete(g.design);
+      else shortlistMap.set(g.design, { design: g.design, variantObj: v, note: "" });
+      updateBagBadges();
+      renderSelectedVariantDetails(g, v);
+      if (isLightboxOpen) syncLightbox(g, v);
+    }
+
+    function updateBagBadges() {
+      document.getElementById("bagCount").innerText = shortlistMap.size;
+      document.getElementById("bagTitleCount").innerText = shortlistMap.size;
+    }
+
+    function toggleBag(open) {
+      document.getElementById("bagDrawer").classList.toggle("active", open);
+      document.getElementById("bagBackdrop").classList.toggle("active", open);
+      syncScrollLock();
+      if (open) renderBagItems();
+    }
+
+    function renderBagItems() {
+      const body = document.getElementById("bagBody");
+      if (shortlistMap.size === 0) {
+        body.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px 10px; font-size:0.84rem;">Your shortlist is empty. Add designs while browsing to compare or export a Lookbook PDF.</div>`;
+        document.getElementById("bagTotalEst").innerText = "₹0";
+        return;
+      }
+      let total = 0;
+      let html = "";
+      shortlistMap.forEach((item, d) => {
+        const est = calcPrice(item.variantObj).total;
+        total += est;
+        const src = imgCache[d] || `${JEWBRIDGE_BASE}${d}.jpg`;
+        html += `
+          <div class="bag-item">
+            <img class="bag-thumb" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${d}.JPG'">
+            <div class="bag-info">
+              <div class="bag-title">
+                <span style="font-family:monospace;">${d}</span>
+                <button style="background:none;border:none;color:var(--danger);cursor:pointer;font-weight:700;" onclick="removeBagItem('${d}')">✕</button>
+              </div>
+              <div class="bag-sub">${item.variantObj.karat} • ${item.variantObj.gwt.toFixed(3)}g Gross • <b>${fmtINR(est)}</b></div>
+              <input type="text" class="bag-note" placeholder="Add note (e.g. Size 14)..." value="${(item.note || "").replace(/"/g, "&quot;")}" oninput="shortlistMap.get('${d}').note=this.value">
+            </div>
+          </div>
+        `;
+      });
+      body.innerHTML = html;
+      document.getElementById("bagTotalEst").innerText = fmtINR(total);
+    }
+
+    function removeBagItem(d) {
+      shortlistMap.delete(d);
+      updateBagBadges();
+      renderBagItems();
+      if (filteredDesigns.length) {
+        const g = filteredDesigns[currentIdx];
+        renderSelectedVariantDetails(g, getActiveVariant(g));
+      }
+    }
+
+    function clearBag() {
+      if (!shortlistMap.size || !confirm("Clear all shortlisted items for a new customer?")) return;
+      shortlistMap.clear();
+      updateBagBadges();
+      renderBagItems();
+      if (filteredDesigns.length) {
+        const g = filteredDesigns[currentIdx];
+        renderSelectedVariantDetails(g, getActiveVariant(g));
+      }
+    }
+
+    // ================= SIDE-BY-SIDE COMPARE =================
+    function toggleCompareCurrent() {
+      if (!filteredDesigns.length) return;
+      const g = filteredDesigns[currentIdx];
+      const v = getActiveVariant(g);
+      const idx = compareList.findIndex(x => x.design === g.design);
+      if (idx >= 0) compareList.splice(idx, 1);
+      else {
+        if (compareList.length >= 4) return alert("You can compare up to 4 designs at once.");
+        compareList.push({ design: g.design, variantObj: v });
+      }
+      document.getElementById("cmpCount").innerText = compareList.length;
+      renderSelectedVariantDetails(g, v);
+    }
+
+    function openCompareModal() {
+      if (compareList.length === 0) return alert("Add 2 to 4 designs using the Compare button first.");
+      document.getElementById("compareGrid").innerHTML = compareList.map(item => {
+        const v = item.variantObj;
+        const p = calcPrice(v);
+        const src = imgCache[item.design] || `${JEWBRIDGE_BASE}${item.design}.jpg`;
+        return `
+          <div class="cmp-card">
+            <img class="cmp-img" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${item.design}.JPG'">
+            <div style="font-family:monospace; font-weight:800; font-size:0.95rem;">${item.design}</div>
+            <div style="font-size:1.1rem; font-weight:800; color:var(--accent);">${fmtINR(p.total)}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
+              <div>Gross Wt: <b>${v.gwt.toFixed(3)} g</b> (${v.karat})</div>
+              <div>Net Wt: <b>${v.nwt.toFixed(3)} g</b></div>
+              <div>Category: <b>${v.cat || "-"}</b></div>
+              <div>Stone: <b>${v.stone || "Plain"}</b></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("compareModal").classList.add("active");
+    }
+
+    function clearCompare() {
+      compareList.length = 0;
+      document.getElementById("cmpCount").innerText = 0;
+      closeModal("compareModal");
+      if (filteredDesigns.length) {
+        const g = filteredDesigns[currentIdx];
+        renderSelectedVariantDetails(g, getActiveVariant(g));
+      }
+    }
+
+    // ================= SHARE CUSTOMER LINK =================
+    function openShareModal() {
+      const base = window.location.origin + window.location.pathname;
+      const p = new URLSearchParams();
+      p.set("mode", "customer");
+      if (activeFilters.stock === "ready") p.set("stock", "ready");
+      if (activeFilters.cat.size) p.set("cat", Array.from(activeFilters.cat).join(","));
+      if (activeFilters.clus.size) p.set("clus", Array.from(activeFilters.clus).join(","));
+      if (activeFilters.karat.size) p.set("karat", Array.from(activeFilters.karat).join(","));
+      if (activeFilters.size.size) p.set("size", Array.from(activeFilters.size).join(","));
+      if (activeFilters.minWt) p.set("minw", activeFilters.minWt);
+      if (activeFilters.maxWt) p.set("maxw", activeFilters.maxWt);
+      if (activeFilters.minPrice) p.set("minp", activeFilters.minPrice);
+      if (activeFilters.maxPrice) p.set("maxp", activeFilters.maxPrice);
+
+      document.getElementById("shareFilterCount").innerText = filteredDesigns.length;
+      document.getElementById("shareFilterUrl").innerText = `${base}?${p.toString()}`;
+
+      const bagIds = Array.from(shortlistMap.keys());
+      document.getElementById("shareBagCount").innerText = bagIds.length;
+      const bagBtn = document.getElementById("copyBagLinkBtn");
+      if (bagIds.length) {
+        document.getElementById("shareBagUrl").innerText = `${base}?mode=customer&items=${bagIds.join(",")}`;
+        bagBtn.disabled = false;
+      } else {
+        document.getElementById("shareBagUrl").innerText = "Add designs to Shortlist first.";
+        bagBtn.disabled = true;
+      }
+      document.getElementById("shareModal").classList.add("active");
+    }
+
+    async function copyText(elId, btn) {
+      const txt = document.getElementById(elId).innerText;
+      await navigator.clipboard.writeText(txt);
+      const old = btn.innerText;
+      btn.innerText = "✓ Copied!";
+      setTimeout(() => btn.innerText = old, 1600);
+    }
+
+    // ================= EXPORT =================
+    function openExportModal() {
+      if (!shortlistMap.size) return alert("Add at least one design to your Shortlist first.");
+      toggleBag(false);
+      document.getElementById("exportModal").classList.add("active");
+    }
+
+    async function copyCustomerShortlist() {
+      const lines = ["My Shortlisted Designs:"];
+      shortlistMap.forEach((item, d) => {
+        const v = item.variantObj;
+        lines.push(`• ${d} (${v.karat}, ${v.gwt.toFixed(3)}g Gross${v.size ? ", Sz " + v.size : ""}) — Est. ${fmtINR(calcPrice(v).total)}${item.note ? " | Note: " + item.note : ""}`);
+      });
+      await navigator.clipboard.writeText(lines.join("\n"));
+      alert("Shortlist copied! You can paste and send this to the store.");
+    }
+
+    function exportStaffExcel() {
+      const rows = [];
+      shortlistMap.forEach((item, d) => {
+        const v = item.variantObj;
+        const p = calcPrice(v);
+        const lots = (staffLotsMap[v.variant] || []).map(l => `${l[0]}:${l[1]}(${l[2]}g)`).join(" | ");
+        rows.push({
+          Design: d, Variant: v.variant, Category: v.cat, Cluster: v.clus,
+          Karat: v.karat, Size: v.size, Gross_Wt: v.gwt, Net_Wt: v.nwt, Stone_Wt: v.swt,
+          Making_Charges: Math.round(p.makingVal), Stone_Charges: v.schg,
+          Est_Price_Incl_GST: Math.round(p.total), South1_Stock: lots, Note: item.note || ""
+        });
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Shortlist");
+      XLSX.writeFile(wb, `Shortlist_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      closeModal("exportModal");
+    }
+
+    async function exportLookbookPDF() {
+      const btn = document.getElementById("btnGenPdf");
+      btn.disabled = true;
+      btn.innerText = "⏳ Building Lookbook PDF...";
+
+      const cust = document.getElementById("expCustName").value.trim();
+      const rso = document.getElementById("expRsoName").value.trim();
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+
+      const items = Array.from(shortlistMap.values());
+      const cols = 2, perPage = 4, cardW = 91, cardH = 122, startX = 10, startY = 24, gapX = 8, gapY = 10, imgS = 74;
+
+      const drawHeader = () => {
+        pdf.setFontSize(12); pdf.setFont("helvetica", "bold"); pdf.setTextColor(26, 34, 43);
+        pdf.text(cust ? `Curated Lookbook for ${cust}` : "Curated Jewellery Lookbook", 10, 12);
+        pdf.setFontSize(8); pdf.setFont("helvetica", "normal"); pdf.setTextColor(85, 98, 112);
+        const sub = [
+          rso ? `Assisted by ${rso}` : null,
+          `22K: Rs.${Math.round(getPerGramRate("22 K")).toLocaleString("en-IN")}/g`,
+          `Date: ${new Date().toISOString().slice(0, 10)}`
+        ].filter(Boolean).join("   •   ");
+        pdf.text(sub, 10, 18);
+        pdf.setDrawColor(199, 207, 216); pdf.line(10, 20.5, 200, 20.5);
+      };
+
+      for (let i = 0; i < items.length; i++) {
+        if (i === 0) drawHeader();
+        else if (i % perPage === 0) { pdf.addPage(); drawHeader(); }
+
+        const item = items[i];
+        const v = item.variantObj;
+        const p = calcPrice(v);
+        const pos = i % perPage;
+        const x = startX + (pos % cols) * (cardW + gapX);
+        const y = startY + Math.floor(pos / cols) * (cardH + gapY);
+
+        pdf.setDrawColor(200, 208, 218); pdf.setFillColor(255, 255, 255);
+        pdf.roundedRect(x, y, cardW, cardH, 3, 3, "FD");
+
+        const jw = `${JEWBRIDGE_BASE}${item.design}`;
+        let b64 = null;
+        for (const u of [`${jw}.jpg`, `${jw}.JPG`]) {
+          try { b64 = await fetchImg64(u); break; } catch (_) {}
+        }
+        if (b64) pdf.addImage(b64, "JPEG", x + (cardW - imgS) / 2, y + 4, imgS, imgS);
+
+        pdf.setDrawColor(235, 240, 244); pdf.line(x + 5, y + 81, x + cardW - 5, y + 81);
+
+        let cy = y + 87;
+        pdf.setFontSize(10); pdf.setFont("helvetica", "bold"); pdf.setTextColor(26, 34, 43);
+        pdf.text(item.design, x + 6, cy);
+        pdf.setTextColor(43, 91, 108);
+        pdf.text(`Rs. ${Math.round(p.total).toLocaleString("en-IN")}`, x + cardW - 6, cy, { align: "right" });
+
+        cy += 5.5;
+        pdf.setFontSize(8); pdf.setFont("helvetica", "normal"); pdf.setTextColor(85, 98, 112);
+        pdf.text(`${v.cat || "-"}  •  ${v.karat}  •  Gross Wt: ${v.gwt.toFixed(3)}g`, x + 6, cy);
+        cy += 4.5;
+        pdf.text(`Stone: ${(v.stone || "Plain").slice(0, 38)}`, x + 6, cy);
+        if (item.note) {
+          cy += 4.5;
+          pdf.setTextColor(26, 34, 43);
+          pdf.text(`Note: ${item.note.slice(0, 42)}`, x + 6, cy);
+        }
+      }
+
+      pdf.save(`Lookbook_${cust || "Selection"}_${new Date().toISOString().slice(0, 10)}.pdf`);
+      btn.disabled = false;
+      btn.innerText = "📄 Download Branded 2×2 Lookbook PDF";
+      closeModal("exportModal");
+    }
+
+    function fetchImg64(url) {
+      return new Promise((res, rej) => {
+        const img = new Image(); img.crossOrigin = "Anonymous";
+        const t = setTimeout(() => rej("timeout"), 10000);
+        img.onload = () => {
+          clearTimeout(t);
+          try {
+            const c = document.createElement("canvas");
+            let w = img.naturalWidth || 400, h = img.naturalHeight || 400;
+            if (w > 500 || h > 500) { const r = Math.min(500 / w, 500 / h); w *= r; h *= r; }
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            res(c.toDataURL("image/jpeg", 0.82));
+          } catch (e) { rej(e); }
+        };
+        img.onerror = () => { clearTimeout(t); rej("err"); };
+        img.src = url;
+      });
+    }
+
+    // ================= DRAWER / MODAL HELPERS =================
+    function toggleFilterDrawer(open) {
+      document.getElementById("filterDrawer").classList.toggle("active", open);
+      document.getElementById("filterBackdrop").classList.toggle("active", open);
+      syncScrollLock();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+  </script>
+</body>
+</html>
