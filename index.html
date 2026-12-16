@@ -183,6 +183,10 @@
       font-size: 0.64rem; font-weight: 800; background: var(--success-bg); color: var(--success);
       border: 1px solid rgba(44, 110, 73, 0.25);
     }
+    .grid-angle-tag {
+      position: absolute; bottom: 8px; left: 8px; padding: 2px 6px; border-radius: 5px;
+      font-size: 0.62rem; font-weight: 700; background: rgba(20, 26, 34, 0.68); color: #fff;
+    }
     .grid-bag-btn {
       position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
       border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.9);
@@ -210,7 +214,7 @@
     }
     .image-frame img {
       width: 100%; height: 100%; object-fit: contain; opacity: 0;
-      transition: opacity 0.18s ease; mix-blend-mode: multiply; padding: 10px;
+      transition: opacity 0.16s ease; mix-blend-mode: multiply; padding: 10px;
     }
     .zoom-tag {
       position: absolute; bottom: 10px; right: 10px; background: rgba(20, 26, 34, 0.72);
@@ -231,6 +235,20 @@
       display: none; flex-direction: column; align-items: center; justify-content: center;
       color: #556270; text-align: center; padding: 20px; z-index: 5;
     }
+
+    /* Multi-Angle Thumbnail Strip */
+    .angle-strip {
+      display: none; gap: 8px; margin-top: 10px; justify-content: center; flex-wrap: wrap;
+    }
+    .angle-strip.show { display: flex; }
+    .angle-thumb {
+      width: 64px; height: 64px; border-radius: 8px; background: var(--img-canvas);
+      border: 2px solid var(--border); overflow: hidden; cursor: pointer; padding: 3px;
+      display: flex; align-items: center; justify-content: center; transition: 0.14s;
+    }
+    .angle-thumb:hover { border-color: var(--accent); }
+    .angle-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .angle-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 
     /* Right: Uncluttered Details */
     .info-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -475,9 +493,9 @@
     /* Full-Screen Zoomable Lightbox */
     .lb-wrap { width: 96vw; max-width: 1320px; display: flex; flex-direction: column; gap: 10px; }
     .lb-top { display: flex; justify-content: space-between; align-items: center; color: #fff; flex-wrap: wrap; gap: 8px; }
-    .lb-zoom-bar { display: flex; align-items: center; gap: 6px; }
+    .lb-zoom-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .lb-stage {
-      width: 100%; height: calc(100vh - 125px); background: var(--img-canvas);
+      width: 100%; height: calc(100vh - 130px); background: var(--img-canvas);
       border-radius: 12px; display: flex; align-items: center; justify-content: center;
       overflow: hidden; position: relative; cursor: zoom-in; user-select: none;
     }
@@ -486,6 +504,7 @@
       width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply;
       transition: transform 0.2s ease-out; transform-origin: center center; padding: 12px;
     }
+    .lb-angles { display: inline-flex; gap: 4px; align-items: center; }
 
     .field-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
     .field-inp { width: 100%; padding: 8px 10px; background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text); border-radius: 7px; font-size: 0.82rem; outline: none; margin-bottom: 10px; }
@@ -506,6 +525,7 @@
       .grid-body { padding: 8px 9px; }
       .grid-code { font-size: 0.8rem; }
       .grid-price { font-size: 0.86rem; }
+      .angle-thumb { width: 52px; height: 52px; }
     }
   </style>
 </head>
@@ -582,6 +602,8 @@
         </div>
         <div class="zoom-tag">🔍 Tap to Zoom</div>
       </div>
+      <!-- Multi-Angle Thumbnails (shown when design has 2..5 Tanishq studio photos) -->
+      <div class="angle-strip" id="angleStrip"></div>
     </div>
 
     <div class="info-col">
@@ -715,6 +737,7 @@
           <span id="lbMeta" style="font-size:0.84rem; opacity:0.85; margin-left:8px;"></span>
         </div>
         <div class="lb-zoom-bar">
+          <div class="lb-angles" id="lbAngles"></div>
           <button class="btn" onclick="adjustLightboxZoom(-0.5)">−</button>
           <button class="btn" id="lbZoomLabel" onclick="resetLightboxZoom()">100%</button>
           <button class="btn" onclick="adjustLightboxZoom(0.5)">+</button>
@@ -820,6 +843,7 @@
     let viewMode = "focus"; // "focus" | "grid"
     let cameFromGrid = false;
     let currentIdx = 0;
+    let currentAngle = 1;
     let gridPage = 0;
     const GRID_PAGE_SIZE = 24;
 
@@ -834,8 +858,7 @@
 
     const shortlistMap = new Map();
     const compareList = [];
-    const imgCache = {};
-    const imgPromiseCache = {};
+    const imgLoadedSet = new Set();
     const liveStockCache = {};
     let gridObserver = null;
 
@@ -949,101 +972,116 @@
       return "₹" + Math.round(n || 0).toLocaleString("en-IN");
     }
 
-    // ================= FAST PARALLEL IMAGE RESOLVER =================
-    function resolveDesignImage(g) {
-      const d = g.design;
-      if (imgCache[d]) return Promise.resolve(imgCache[d]);
-      if (imgPromiseCache[d]) return imgPromiseCache[d];
-
-      const v0 = g.variants[0];
-      const vc = v0.variant;
-      const primary = [];
-      if (v0.imgUrl) primary.push(v0.imgUrl);
-      primary.push(`${JEWBRIDGE_BASE}${d}.jpg`);
-      primary.push(`${TANISHQ_CDN}${vc}_1.jpg`);
-
-      const secondary = [];
-      if (vc.length === 14) secondary.push(`${TANISHQ_CDN}${vc.slice(0, 9) + vc.slice(10)}_1.jpg`);
-      secondary.push(`${JEWBRIDGE_BASE}${d}.JPG`);
-
-      const testUrl = (url) => new Promise((res, rej) => {
-        const im = new Image();
-        im.decoding = "async";
-        im.onload = () => res(url);
-        im.onerror = () => rej(url);
-        im.src = url;
-      });
-
-      const raceGroup = (urls) => {
-        if (!urls.length) return Promise.reject("empty");
-        return new Promise((res, rej) => {
-          let fails = 0;
-          let settled = false;
-          urls.forEach(u => {
-            testUrl(u).then(okUrl => {
-              if (!settled) { settled = true; res(okUrl); }
-            }).catch(() => {
-              fails++;
-              if (fails === urls.length && !settled) rej("all_failed");
-            });
-          });
-        });
-      };
-
-      const p = raceGroup(primary)
-        .catch(() => raceGroup(secondary))
-        .then(url => {
-          imgCache[d] = url;
-          delete imgPromiseCache[d];
-          return url;
-        })
-        .catch(() => {
-          delete imgPromiseCache[d];
-          return null;
-        });
-
-      imgPromiseCache[d] = p;
-      return p;
+    // ================= ZERO-404 PRE-MAPPED IMAGE ENGINE =================
+    function getPrimaryUrl(vObj, angle = 1) {
+      if (vObj.imgBase && vObj.angles > 0) {
+        const a = Math.max(1, Math.min(angle, vObj.angles));
+        return `${TANISHQ_CDN}${vObj.imgBase}_${a}.jpg`;
+      }
+      return `${JEWBRIDGE_BASE}${vObj.design}.jpg`;
     }
 
-    function loadStageImage(imgId, loaderId, fallbackId, g) {
+    function getFallbackUrls(vObj) {
+      const list = [];
+      if (vObj.imgBase && vObj.angles > 0) {
+        list.push(`${JEWBRIDGE_BASE}${vObj.design}.jpg`);
+      }
+      list.push(`${JEWBRIDGE_BASE}${vObj.design}.JPG`);
+      return list;
+    }
+
+    function loadStageImage(imgId, loaderId, fallbackId, g, angle = 1) {
       const img = document.getElementById(imgId);
       const loader = document.getElementById(loaderId);
       const fb = document.getElementById(fallbackId);
+      const v0 = g.variants[0];
+      const url = getPrimaryUrl(v0, angle);
+      const fallbacks = getFallbackUrls(v0);
+      const key = `${g.design}_${angle}`;
 
-      img.dataset.design = g.design;
+      img.dataset.key = key;
       fb.style.display = "none";
+      img.style.display = "block";
 
-      if (imgCache[g.design]) {
-        img.src = imgCache[g.design];
-        img.style.display = "block";
+      if (imgLoadedSet.has(url)) {
+        img.src = url;
         img.style.opacity = "1";
         loader.style.display = "none";
         return;
       }
 
       img.style.opacity = "0";
-      img.style.display = "block";
       loader.style.display = "flex";
 
-      resolveDesignImage(g).then(url => {
-        if (img.dataset.design !== g.design) return;
+      let fbIdx = 0;
+      img.onload = () => {
+        if (img.dataset.key !== key) return;
+        imgLoadedSet.add(img.src);
+        img.style.opacity = "1";
         loader.style.display = "none";
-        if (url) {
-          img.src = url;
-          img.style.opacity = "1";
+      };
+      img.onerror = () => {
+        if (img.dataset.key !== key) return;
+        if (fbIdx < fallbacks.length) {
+          img.src = fallbacks[fbIdx++];
         } else {
+          loader.style.display = "none";
           img.style.display = "none";
           fb.style.display = "flex";
         }
-      });
+      };
+      img.src = url;
+    }
+
+    function preloadUrl(url) {
+      if (!url || imgLoadedSet.has(url)) return;
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => imgLoadedSet.add(url);
+      im.src = url;
+    }
+
+    function preloadDesignAndAngles(g) {
+      const v0 = g.variants[0];
+      if (v0.imgBase && v0.angles > 1) {
+        for (let a = 2; a <= v0.angles; a++) {
+          preloadUrl(getPrimaryUrl(v0, a));
+        }
+      }
     }
 
     function preloadNext(count) {
       for (let step = 1; step <= count; step++) {
         const ng = filteredDesigns[currentIdx + step];
-        if (ng && !imgCache[ng.design]) resolveDesignImage(ng);
+        if (!ng) continue;
+        preloadUrl(getPrimaryUrl(ng.variants[0], 1));
       }
+    }
+
+    function renderAngleStrip(g) {
+      const strip = document.getElementById("angleStrip");
+      const v0 = g.variants[0];
+      if (!v0.imgBase || v0.angles <= 1) {
+        strip.className = "angle-strip";
+        strip.innerHTML = "";
+        return;
+      }
+      strip.className = "angle-strip show";
+      let html = "";
+      for (let a = 1; a <= v0.angles; a++) {
+        const u = getPrimaryUrl(v0, a);
+        html += `<button type="button" class="angle-thumb ${a === currentAngle ? "active" : ""}" onclick="selectAngle(${a})" title="View Angle ${a}"><img src="${u}" decoding="async" alt="Angle ${a}"></button>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function selectAngle(a) {
+      if (!filteredDesigns.length) return;
+      currentAngle = a;
+      const g = filteredDesigns[currentIdx];
+      renderAngleStrip(g);
+      loadStageImage("mainImg", "imgLoader", "imgFallback", g, currentAngle);
+      if (isLightboxOpen) syncLightbox(g, getActiveVariant(g));
     }
 
     // ================= STARTUP & DATA LOADING =================
@@ -1119,9 +1157,10 @@
         schg: row[11] || 0,
         mc: row[12] || 0,
         inStock: row[13] === 1,
-        imgUrl: row[14] || "",
+        imgBase: row[14] || "",
         mwt: row[15] || 0,
         mcType: row[16] !== undefined ? row[16] : 0,
+        angles: row[17] || 0,
         find: "", prol: "", catbp: ""
       }));
     }
@@ -1233,6 +1272,7 @@
 
     function openCardInFocus(designIdx) {
       currentIdx = designIdx;
+      currentAngle = 1;
       selectedVarIdx = -1;
       selectedLot = null;
       customGwt = null;
@@ -1270,17 +1310,20 @@
           ? `${g.minWt.toFixed(2)}g`
           : `${g.minWt.toFixed(2)}–${g.maxWt.toFixed(2)}g`;
         const pricePrefix = g.variants.length > 1 && Math.abs(g.maxPrice - g.minPrice) > 100 ? "From " : "";
-        const cached = imgCache[g.design] || "";
+        const url = getPrimaryUrl(v0, 1);
+        const isCached = imgLoadedSet.has(url);
+        const angleTag = v0.angles > 1 ? `<span class="grid-angle-tag">${v0.angles} views</span>` : "";
 
         return `
           <div class="grid-card" onclick="openCardInFocus(${idx})">
             <div class="grid-img-wrap">
               ${anyReady ? `<span class="grid-stock-dot">● Ready</span>` : ""}
+              ${angleTag}
               <button type="button" class="grid-bag-btn ${inBag ? "added" : ""}" id="gbag-${g.design}"
                 title="${inBag ? "Remove from Shortlist" : "Add to Shortlist"}"
                 onclick="event.stopPropagation(); toggleShortlistByIdx(${idx})">${inBag ? "✓" : "+"}</button>
-              <div class="grid-img-ph" style="${cached ? "display:none;" : ""}">Loading...</div>
-              <img data-gidx="${idx}" decoding="async" ${cached ? `src="${cached}" class="loaded"` : ""}>
+              <div class="grid-img-ph" style="${isCached ? "display:none;" : ""}">Loading...</div>
+              <img data-gidx="${idx}" decoding="async" ${isCached ? `src="${url}" class="loaded"` : ""}>
             </div>
             <div class="grid-body">
               <div class="grid-code-row">
@@ -1305,18 +1348,23 @@
           gridObserver.unobserve(img);
           const g = filteredDesigns[Number(img.dataset.gidx)];
           if (!g) return;
+          const v0 = g.variants[0];
           const ph = img.previousElementSibling;
-          resolveDesignImage(g).then(url => {
-            if (url) {
-              img.src = url;
-              img.classList.add("loaded");
-              if (ph) ph.style.display = "none";
-            } else if (ph) {
-              ph.innerText = "No Image";
-            }
-          });
+          const fbs = getFallbackUrls(v0);
+          let fi = 0;
+
+          img.onload = () => {
+            imgLoadedSet.add(img.src);
+            img.classList.add("loaded");
+            if (ph) ph.style.display = "none";
+          };
+          img.onerror = () => {
+            if (fi < fbs.length) img.src = fbs[fi++];
+            else if (ph) ph.innerText = "No Image";
+          };
+          img.src = getPrimaryUrl(v0, 1);
         });
-      }, { rootMargin: "220px" });
+      }, { rootMargin: "300px" });
 
       stage.querySelectorAll("img[data-gidx]").forEach(img => {
         if (!img.classList.contains("loaded")) gridObserver.observe(img);
@@ -1698,6 +1746,7 @@
         ? `Curated Shortlist View • <a href="#" style="color:var(--accent);" onclick="event.preventDefault(); resetFilters();">Browse Full Catalogue</a>` : "";
 
       currentIdx = 0;
+      currentAngle = 1;
       gridPage = 0;
       selectedVarIdx = -1;
       selectedLot = null;
@@ -1774,6 +1823,7 @@
         document.getElementById("dispPrice").innerText = "—";
         document.getElementById("dispWeight").innerText = "—";
         document.getElementById("variantPills").innerHTML = "";
+        document.getElementById("angleStrip").className = "angle-strip";
         document.getElementById("liveStockBox").className = "live-box";
         document.getElementById("jumpInput").value = 0;
         return;
@@ -1808,7 +1858,9 @@
       document.getElementById("wtDisplayRow").style.display = "inline-flex";
 
       renderSelectedVariantDetails(g, v);
-      loadStageImage("mainImg", "imgLoader", "imgFallback", g);
+      renderAngleStrip(g);
+      loadStageImage("mainImg", "imgLoader", "imgFallback", g, currentAngle);
+      preloadDesignAndAngles(g);
       preloadNext(4);
 
       if (isLightboxOpen) syncLightbox(g, v);
@@ -1836,7 +1888,6 @@
       document.getElementById("wtDisplayRow").style.display = "inline-flex";
 
       const g = filteredDesigns[currentIdx];
-      // Refresh variant pill highlight without resetting activeStoreChip
       document.getElementById("variantPills").innerHTML = g.variants.map((opt, idx) => {
         const parts = [];
         if (opt.karat) parts.push(opt.karat);
@@ -1851,7 +1902,6 @@
     function renderSelectedVariantDetails(g, v, keepEditorOpen = false) {
       const isStd = selectedVarIdx === -1;
 
-      // Sync Top Stock Badge with active variant
       const stockPill = document.getElementById("dispStockPill");
       const checkVars = isStd ? g.variants : [v];
       const hasReady = checkVars.some(x => x.inStock);
@@ -1915,7 +1965,6 @@
       cBtn.classList.toggle("added", inCmp);
       cBtn.innerText = inCmp ? "✓ Comparing" : "⚖ Compare";
 
-      // Accordion 1: Price Breakup
       const stoneWtLabel = v.swt > 0 ? ` (${v.swt.toFixed(3)}g)` : "";
       const allowMcInfo = showMcInfoForCluster(v.clus) && v.mcType === 0;
       const mcInfoHtml = allowMcInfo
@@ -1945,7 +1994,6 @@
         ${offerSimHtml}
       `;
 
-      // Accordion 2: Product Specifications (updates live with Lot / Custom weight!)
       let specHtml = `
         <div class="specs-list">
           <div class="spec-row"><span class="spec-k">Gross Weight</span><span class="spec-v">${p.gwt.toFixed(3)} g</span></div>
@@ -1967,7 +2015,6 @@
       specHtml += `</div>`;
       document.getElementById("accSpecsBody").innerHTML = specHtml;
 
-      // Accordion 3: South1 Store & Lot Availability (Staff Only, Live Exact Pricing + Clickable Lots)
       if (!isCustomerMode) {
         let lotEntries = [];
         if (isStd) {
@@ -2069,6 +2116,7 @@
       const next = currentIdx + dir;
       if (next >= 0 && next < filteredDesigns.length) {
         currentIdx = next;
+        currentAngle = 1;
         selectedVarIdx = -1;
         selectedLot = null;
         customGwt = null;
@@ -2081,6 +2129,7 @@
       const n = parseInt(val, 10) - 1;
       if (!isNaN(n) && n >= 0 && n < filteredDesigns.length) {
         currentIdx = n;
+        currentAngle = 1;
         selectedVarIdx = -1;
         selectedLot = null;
         customGwt = null;
@@ -2097,7 +2146,7 @@
       else if (e.key === "Escape") { closeLightbox(); closeModal("compareModal"); closeModal("shareModal"); closeModal("exportModal"); toggleFilterDrawer(false); toggleBag(false); }
     });
 
-    // ================= LIGHTBOX WITH REAL ZOOM & PAN =================
+    // ================= LIGHTBOX WITH REAL ZOOM, PAN & ANGLES =================
     function openLightbox() {
       if (!filteredDesigns.length) return;
       isLightboxOpen = true;
@@ -2113,7 +2162,20 @@
       document.getElementById("lbTitle").innerText = g.design;
       document.getElementById("lbMeta").innerText = `${p.gwt.toFixed(3)}g Gross • ${fmtINR(p.total)}`;
       document.getElementById("lbShortlistBtn").innerText = shortlistMap.has(g.design) ? "✓ In Shortlist" : "+ Shortlist";
-      loadStageImage("lbImg", "lbLoader", "lbFallback", g);
+
+      const v0 = g.variants[0];
+      const lbAng = document.getElementById("lbAngles");
+      if (v0.imgBase && v0.angles > 1) {
+        let html = "";
+        for (let a = 1; a <= v0.angles; a++) {
+          html += `<button class="btn ${a === currentAngle ? "btn-primary" : ""}" style="padding:5px 9px;" onclick="selectAngle(${a})">${a}</button>`;
+        }
+        lbAng.innerHTML = html;
+      } else {
+        lbAng.innerHTML = "";
+      }
+
+      loadStageImage("lbImg", "lbLoader", "lbFallback", g, currentAngle);
     }
 
     function closeLightbox() {
@@ -2235,12 +2297,12 @@
         const ovWt = item.customGwt || (item.lotObj ? item.lotObj.wt : null);
         const p = calcPrice(v, 0, 0, ovWt);
         total += p.total;
-        const cached = imgCache[d] || "";
+        const url = getPrimaryUrl(v, 1);
         const lotTag = item.lotObj ? ` • Lot ${item.lotObj.lot} (${item.lotObj.store})` : "";
 
         html += `
           <div class="bag-item">
-            <img class="bag-thumb" data-bdesign="${d}" ${cached ? `src="${cached}"` : ""} onclick="openShortlistItem('${d}')" title="Tap to view full details">
+            <img class="bag-thumb" src="${url}" onerror="this.src='${JEWBRIDGE_BASE}${d}.jpg'" onclick="openShortlistItem('${d}')" title="Tap to view full details">
             <div class="bag-info">
               <div class="bag-title">
                 <span style="font-family:monospace; cursor:pointer; color:var(--accent);" onclick="openShortlistItem('${d}')">${d}</span>
@@ -2262,17 +2324,6 @@
       });
       body.innerHTML = html;
       document.getElementById("bagTotalEst").innerText = fmtINR(total);
-
-      // Resolve any uncached thumbnails using our fast parallel resolver
-      body.querySelectorAll("img[data-bdesign]").forEach(img => {
-        const d = img.dataset.bdesign;
-        if (imgCache[d]) { img.src = imgCache[d]; return; }
-        const item = shortlistMap.get(d);
-        if (!item) return;
-        resolveDesignImage({ design: d, variants: [item.variantObj] }).then(url => {
-          if (url) img.src = url;
-        });
-      });
     }
 
     function openShortlistItem(designCode) {
@@ -2288,6 +2339,7 @@
       if (idx === -1) return;
 
       currentIdx = idx;
+      currentAngle = 1;
       const g = filteredDesigns[idx];
       const vIdx = g.variants.findIndex(x => x.variant === item.variantObj.variant);
       selectedVarIdx = vIdx >= 0 ? vIdx : -1;
@@ -2346,10 +2398,10 @@
       document.getElementById("compareGrid").innerHTML = compareList.map(item => {
         const v = item.variantObj;
         const p = calcPrice(v, 0, 0, item.overrideWt);
-        const src = imgCache[item.design] || `${JEWBRIDGE_BASE}${item.design}.jpg`;
+        const src = getPrimaryUrl(v, 1);
         return `
           <div class="cmp-card">
-            <img class="cmp-img" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${item.design}.JPG'">
+            <img class="cmp-img" src="${src}" onerror="this.src='${JEWBRIDGE_BASE}${item.design}.jpg'">
             <div style="font-family:monospace; font-weight:800; font-size:0.95rem;">${item.design}</div>
             <div style="font-size:1.1rem; font-weight:800; color:var(--accent);">${fmtINR(p.total)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
