@@ -651,7 +651,7 @@
         <button class="btn btn-live" id="btnLiveStock" style="display:none;" onclick="checkLiveStock()">⚡ Check Live Stock</button>
       </div>
 
-      <!-- Live Endless Aisle Stock Result Box (Staff Local Wi-Fi Only) -->
+      <!-- Live Endless Aisle Stock Result Box (Staff Only via Tailscale Funnel / Local Bridge) -->
       <div class="live-box" id="liveStockBox"></div>
 
       <div class="accordions">
@@ -831,7 +831,9 @@
     // ================= STATE =================
     const urlParams = new URLSearchParams(window.location.search);
     const isCustomerMode = urlParams.get("mode") === "customer";
-    const canUseLiveBridge = !isCustomerMode && isLocalBridgeHost && window.location.protocol !== "file:";
+    const LIVE_BRIDGE_URL = isLocalBridgeHost ? "" : "https://tfrrosjmailt007.tail2bab8b.ts.net";
+    const canUseLiveBridge = !isCustomerMode && window.location.protocol !== "file:";
+    let staffPin = "";
 
     let ratesConfig = { updated: "", gstPct: 3, rates: { "22 K": 11750, "Pt 950": 5340 } };
     let pubDicts = {};
@@ -1221,6 +1223,7 @@
         buildFilterDrawerUI();
         applyFilters();
         document.getElementById("authOverlay").style.display = "none";
+        staffPin = pin;
       } catch (e) {
         console.error(e);
         err.innerText = "Incorrect PIN or missing data files.";
@@ -1409,7 +1412,7 @@
       box.innerHTML = `<div class="live-head" style="margin-bottom:0;"><span>Checking live Endless Aisle stock for <span style="font-family:monospace; color:var(--accent);">${sku}</span>...</span></div>`;
 
       try {
-        const res = await fetch(`/api/live-stock?sku=${encodeURIComponent(sku)}&t=${Date.now()}`);
+        const res = await fetch(`${LIVE_BRIDGE_URL}/api/live-stock?sku=${encodeURIComponent(sku)}&pin=${encodeURIComponent(staffPin)}&t=${Date.now()}`);
         const data = await res.json();
         if (data.ok) liveStockCache[sku] = data;
         if (filteredDesigns.length && getActiveVariant(filteredDesigns[currentIdx]).variant === sku) {
