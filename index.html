@@ -680,7 +680,7 @@
     const isCustomerMode = urlParams.get("mode") === "customer";
     const canUseLiveBridge = !isCustomerMode && isLocalBridgeHost && window.location.protocol !== "file:";
 
-    let ratesConfig = { updated: "", gstPct: 3, rates: { "22 K": 12065, "PT 950": 5603 } };
+    let ratesConfig = { updated: "", gstPct: 3, rates: { "22 K": 11750, "Pt 950": 5340 } };
     let pubDicts = {};
     let staffDicts = {};
     let allVariants = [];
@@ -736,27 +736,74 @@
       document.body.classList.toggle("no-scroll", locked);
     }
 
-    // ================= PRICING ENGINE =================
+    // ================= EXACT POSS FIND PRICE ENGINE =================
+    function getNormalizedRateMap() {
+      const map = {};
+      const raw = (ratesConfig && ratesConfig.rates) || {};
+      Object.keys(raw).forEach(k => { map[k.trim().toUpperCase()] = Number(raw[k]); });
+      return map;
+    }
+
     function getPerGramRate(karatStr) {
       const k = (karatStr || "").trim().toUpperCase();
-      if (ratesConfig.rates[k] !== undefined) return Number(ratesConfig.rates[k]);
-      const base22 = Number(ratesConfig.rates["22 K"] || 0);
+      const rMap = getNormalizedRateMap();
+
+      // Platinum (Pt 950 / 95 K / 95)
+      if (k.includes("PT") || k === "95 K" || k === "95K" || k === "95") {
+        return rMap["PT 950"] || rMap["PLATINUM"] || rMap["95 K"] || 5340;
+      }
+
+      const base22 = rMap["22 K"] || 0;
+      // Auto-calculate all gold karats (9K, 14K, 18K, 22K, 23.88K, 24K) from 22K using POSS ratio
       const m = k.match(/^(\d+(\.\d+)?)\s*K/);
-      if (m && base22 > 0) return base22 * (parseFloat(m[1]) / 22);
+      if (m && base22 > 0) {
+        const kv = parseFloat(m[1]);
+        return Math.round(base22 * (kv / 22) * 100) / 100;
+      }
+      if (rMap[k] !== undefined) return rMap[k];
       return base22;
     }
 
-    function calcPrice(v, mcDiscPct = 0, stoneDiscPct = 0) {
-      const rate = getPerGramRate(v.karat);
-      const goldVal = v.nwt * rate;
-      const effMcPct = v.mc * (1 - (mcDiscPct || 0) / 100);
-      const makingVal = goldVal * effMcPct;
-      const stoneVal = v.schg * (1 - (stoneDiscPct || 0) / 100);
-      const base = goldVal + stoneVal + makingVal;
+    function calcPrice(v, mcDiscPct = 0, stoneDiscPct = 0, customGwt = null) {
       const gstPct = Number(ratesConfig.gstPct || 3);
+      const mcType = v.mcType !== undefined ? v.mcType : 0; // 0=pct, 1=fixed, 2=pgram, 3=mrp
+
+      // Rule 4: Fixed MRP
+      if (mcType === 3) {
+        const base = v.mc || 0;
+        const gst = base * (gstPct / 100);
+        return { rate: 0, nwt: v.nwt, goldVal: 0, makingVal: 0, stoneVal: 0, base, gst, gstPct, total: base + gst, effMcPct: 0, mcType };
+      }
+
+      const rate = getPerGramRate(v.karat);
+      const nwt = (customGwt !== null && customGwt > 0)
+        ? Math.max(0, +(customGwt - (v.swt || 0) - (v.mwt || 0)).toFixed(3))
+        : (v.nwt || 0);
+
+      const goldVal = Math.round(nwt * rate * 100) / 100;
+      const stoneVal = Math.round((v.schg || 0) * (1 - (stoneDiscPct || 0) / 100) * 100) / 100;
+
+      let makingVal = 0;
+      let effMcPct = 0;
+
+      if (mcType === 0) {
+        // Rule 1: Pure Gold-% (Plain, Color Stone, Polki, Kundan, Enamel)
+        effMcPct = (v.mc || 0) * (1 - (mcDiscPct || 0) / 100);
+        makingVal = Math.round(goldVal * effMcPct * 100) / 100;
+      } else if (mcType === 2) {
+        // Rule 2: Per-Gram Fixed (PLATINUM PLAIN: Rs 1950/g)
+        makingVal = Math.round(nwt * (v.mc || 0) * (1 - (mcDiscPct || 0) / 100) * 100) / 100;
+        effMcPct = goldVal > 0 ? (makingVal / goldVal) : 0;
+      } else {
+        // Rule 3: Fixed Rupee (All Diamond Studded & Solitaire)
+        makingVal = Math.round((v.mc || 0) * (1 - (mcDiscPct || 0) / 100) * 100) / 100;
+        effMcPct = goldVal > 0 ? (makingVal / goldVal) : 0;
+      }
+
+      const base = goldVal + stoneVal + makingVal;
       const gst = base * (gstPct / 100);
       const total = base + gst;
-      return { rate, goldVal, makingVal, stoneVal, base, gst, gstPct, total, effMcPct };
+      return { rate, nwt, goldVal, makingVal, stoneVal, base, gst, gstPct, total, effMcPct, mcType };
     }
 
     function showMcInfoForCluster(clusStr) {
@@ -842,6 +889,8 @@
         mc: row[12] || 0,
         inStock: row[13] === 1,
         imgUrl: row[14] || "",
+        mwt: row[15] || 0,
+        mcType: row[16] !== undefined ? row[16] : 0,
         find: "", prol: "", catbp: ""
       }));
     }
@@ -956,7 +1005,6 @@
         const res = await fetch(`/api/live-stock?sku=${encodeURIComponent(sku)}&t=${Date.now()}`);
         const data = await res.json();
         if (data.ok) liveStockCache[sku] = data;
-        // Only paint if user is still viewing the same variant
         if (filteredDesigns.length && getActiveVariant(filteredDesigns[currentIdx]).variant === sku) {
           renderLiveStockResult(sku, data);
         }
@@ -1216,11 +1264,10 @@
         if (minW !== null && v.gwt < minW) continue;
         if (maxW !== null && v.gwt > maxW) continue;
 
-        const mcPctVal = v.mc * 100;
+        const p = calcPrice(v);
+        const mcPctVal = p.effMcPct * 100;
         if (minMcP !== null && mcPctVal < minMcP) continue;
         if (maxMcP !== null && mcPctVal > maxMcP) continue;
-
-        const p = calcPrice(v);
         if (minP !== null && p.total < minP) continue;
         if (maxP !== null && p.total > maxP) continue;
         if (minMcV !== null && p.makingVal < minMcV) continue;
@@ -1366,7 +1413,6 @@
       document.getElementById("dispKarat").innerText = `${v.karat || "Gold"} • Gross Wt`;
       document.getElementById("selectedVarCode").innerText = isCustomerMode ? "" : (isStd ? "Standard View" : v.variant);
 
-      // Show cached live stock if already checked for this variant, otherwise hide box
       if (canUseLiveBridge && liveStockCache[v.variant]) {
         renderLiveStockResult(v.variant, liveStockCache[v.variant]);
       } else {
@@ -1385,7 +1431,7 @@
 
       // Accordion 1: Price Breakup
       const stoneWtLabel = v.swt > 0 ? ` (${v.swt.toFixed(3)}g)` : "";
-      const allowMcInfo = showMcInfoForCluster(v.clus);
+      const allowMcInfo = showMcInfoForCluster(v.clus) && v.mcType === 0;
       const mcInfoHtml = allowMcInfo
         ? `<button type="button" class="mc-info-btn" title="Show Making Charge %" onclick="this.nextElementSibling.classList.toggle('show')">i</button><span class="mc-pct-tag">${(p.effMcPct * 100).toFixed(1)}%</span>`
         : "";
@@ -1404,7 +1450,7 @@
       `;
 
       document.getElementById("accPriceBody").innerHTML = `
-        <div class="pb-row"><span>Gold / Metal (Net ${v.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
+        <div class="pb-row"><span>Gold / Metal (Net ${p.nwt.toFixed(3)}g × ${fmtINR(p.rate)}/g)</span><b>${fmtINR(p.goldVal)}</b></div>
         <div class="pb-row"><span>Stone Charges${stoneWtLabel}</span><b>${fmtINR(p.stoneVal)}</b></div>
         <div class="pb-row"><span>Making Charges${mcInfoHtml}</span><b>${fmtINR(p.makingVal)}</b></div>
         <div class="pb-row"><span>Sub-Total</span><b>${fmtINR(p.base)}</b></div>
@@ -1435,50 +1481,56 @@
       specHtml += `</div>`;
       document.getElementById("accSpecsBody").innerHTML = specHtml;
 
-      // Accordion 3: South1 Store & Lot Availability (Staff Only)
+      // Accordion 3: South1 Store & Lot Availability (Staff Only, with Exact Lot-Weight Pricing)
       if (!isCustomerMode) {
-        let lots = [];
+        let lotEntries = [];
         if (isStd) {
           g.variants.forEach(opt => {
-            (staffLotsMap[opt.variant] || []).forEach(l => lots.push(l));
+            (staffLotsMap[opt.variant] || []).forEach(l => lotEntries.push({ lot: l, varObj: opt }));
           });
         } else {
-          lots = staffLotsMap[v.variant] || [];
+          (staffLotsMap[v.variant] || []).forEach(l => lotEntries.push({ lot: l, varObj: v }));
         }
-        document.getElementById("accStockTitle").innerText = `South1 Store & Lot Availability (${lots.length} piece${lots.length === 1 ? "" : "s"})`;
-        renderStaffLots(lots);
+        document.getElementById("accStockTitle").innerText = `South1 Store & Lot Availability (${lotEntries.length} piece${lotEntries.length === 1 ? "" : "s"})`;
+        renderStaffLots(lotEntries, mcD, stD);
       }
     }
 
-    function renderStaffLots(lots) {
+    function renderStaffLots(lotEntries, mcD = 0, stD = 0) {
       const body = document.getElementById("accStockBody");
-      if (!lots.length) {
+      if (!lotEntries.length) {
         body.innerHTML = `<div style="color:var(--text-muted); font-size:0.78rem;">No ready stock for this option in South1. Tap another green-dot option or tap the active pill again to see all stock.</div>`;
         return;
       }
       const counts = {};
-      lots.forEach(l => { counts[l[0]] = (counts[l[0]] || 0) + 1; });
+      lotEntries.forEach(e => { counts[e.lot[0]] = (counts[e.lot[0]] || 0) + 1; });
       const stores = Object.keys(counts).sort();
 
       const chipsHtml = `
         <div class="store-chips">
-          <button class="st-chip ${activeStoreChip === null ? "active" : ""}" onclick="setStoreChip(null)">All (${lots.length})</button>
+          <button class="st-chip ${activeStoreChip === null ? "active" : ""}" onclick="setStoreChip(null)">All (${lotEntries.length})</button>
           ${stores.map(st => `<button class="st-chip ${activeStoreChip === st ? "active" : ""}" onclick="setStoreChip('${st}')">${st} (${counts[st]})</button>`).join("")}
         </div>
       `;
 
-      const shown = activeStoreChip ? lots.filter(l => l[0] === activeStoreChip) : lots;
-      const rowsHtml = shown.map(l => `
-        <tr>
-          <td><b>${l[0]}</b></td>
-          <td style="font-family:monospace; color:var(--accent);">${l[1] || "-"}</td>
-          <td><b>${Number(l[2] || 0).toFixed(3)} g</b></td>
-          <td>${l[3] || "-"}</td>
-          <td>${l[4] || 1}</td>
-        </tr>
-      `).join("");
+      const shown = activeStoreChip ? lotEntries.filter(e => e.lot[0] === activeStoreChip) : lotEntries;
+      const rowsHtml = shown.map(e => {
+        const l = e.lot;
+        const lotWt = Number(l[2] || 0);
+        const lotPrice = calcPrice(e.varObj, mcD, stD, lotWt > 0 ? lotWt : null).total;
+        return `
+          <tr>
+            <td><b>${l[0]}</b></td>
+            <td style="font-family:monospace; color:var(--accent);">${l[1] || "-"}</td>
+            <td><b>${lotWt.toFixed(3)} g</b></td>
+            <td><b>${fmtINR(lotPrice)}</b></td>
+            <td>${l[3] || "-"}</td>
+            <td>${l[4] || 1}</td>
+          </tr>
+        `;
+      }).join("");
 
-      body.innerHTML = `${chipsHtml}<div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Store</th><th>Lot No</th><th>Exact Wt</th><th>Size</th><th>Qty</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      body.innerHTML = `${chipsHtml}<div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Store</th><th>Lot No</th><th>Exact Wt</th><th>Est. Price</th><th>Size</th><th>Qty</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
     }
 
     function setStoreChip(st) {
@@ -1781,7 +1833,6 @@
 
     // ================= SHARE CUSTOMER LINK =================
     function openShareModal() {
-      // Always point customer links to public GitHub Pages so they work outside store Wi-Fi
       const base = isLocalBridgeHost
         ? "https://sravanarun.github.io/Tanishq_marthandam/"
         : (window.location.origin + window.location.pathname);
